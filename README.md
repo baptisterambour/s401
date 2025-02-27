@@ -49,15 +49,6 @@ Note that the project does not contain any API calls. The services folder is inc
 
 Execute the following commands to setup the project for the first time.
 
-```
-npm install
-npm install vue-router@4
-npm install -D typescript @vue/tsconfig @types/node
-npm install -D vue-tsc
-npm install -D @babel/preset-typescript
-npm install -g @vue/cli
-vue add typescript
-```
 
 ```
 npm install
