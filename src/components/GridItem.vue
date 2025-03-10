@@ -7,25 +7,29 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref } from 'vue';
+import { defineComponent, ref, computed } from 'vue';
 
 export default defineComponent({
   props: {
+    type: String,
     width: Number,
     height: Number,
-    index: Number,
+    index: {
+      type: Number,
+      default: 0,
+    },
     content: String
   },
   setup(props) {
-    // const colStart = computed(() => ((props.index - 1) % 6) + 1);
-    // const rowStart = computed(() => Math.floor((props.index - 1) / 6) + 1);
-    // const gridStyle = ref(computed(() => ({
-    //  gridColumn: `${colStart.value}/ span ${props.width}`,
-    //  gridRow: `${rowStart.value} / span ${props.height}`,
-    // })));
+    const colStart = computed(() => ((props.index - 1) % 6) + 1);
+    const rowStart = computed(() => Math.floor((props.index - 1) / 6) + 1);
+    const gridStyle = ref(computed(() => ({
+    gridColumn: `${colStart.value}/ span ${props.width}`,
+    gridRow: `${rowStart.value} / span ${props.height}`,
+    })));
     const text = ref(props.content);
 
-    return {text};
+    return {text,gridStyle};
   }
 });
 </script>
