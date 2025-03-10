@@ -14,15 +14,10 @@
 <script setup lang="ts">
 
 import { ref } from 'vue';
-import GridItem from '@/components/GridItem.vue';
 
 const layouts = {
   default: [
-    { type: GridItem, width: 3, height: 1, index: 1, content: 'A' },
-    { type: GridItem, width: 2, height: 2, index: 7, content: 'B' },
-    { type: GridItem, width: 1, height: 1, index: 18, content: 'C' },
-    { type: GridItem, width: 3, height: 1, index: 15, content: 'D' },
-    { type: GridItem, width: 1, height: 1, index: 9, content: 'E' },
+
   ]
 };
 

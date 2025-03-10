@@ -7,7 +7,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref ,computed } from 'vue';
+import { defineComponent, ref } from 'vue';
 
 export default defineComponent({
   props: {
@@ -17,15 +17,15 @@ export default defineComponent({
     content: String
   },
   setup(props) {
-    const colStart = computed(() => ((props.index - 1) % 6) + 1);
-    const rowStart = computed(() => Math.floor((props.index - 1) / 6) + 1);
-    const gridStyle = ref(computed(() => ({
-      gridColumn: `${colStart.value}/ span ${props.width}`,
-      gridRow: `${rowStart.value} / span ${props.height}`,
-    })));
+    // const colStart = computed(() => ((props.index - 1) % 6) + 1);
+    // const rowStart = computed(() => Math.floor((props.index - 1) / 6) + 1);
+    // const gridStyle = ref(computed(() => ({
+    //  gridColumn: `${colStart.value}/ span ${props.width}`,
+    //  gridRow: `${rowStart.value} / span ${props.height}`,
+    // })));
     const text = ref(props.content);
 
-    return {text, gridStyle};
+    return {text};
   }
 });
 </script>
