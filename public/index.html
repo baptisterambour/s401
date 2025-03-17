@@ -1,17 +1,38 @@
 <!DOCTYPE html>
-<html lang="">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <link rel="icon" href="<%= BASE_URL %>favicon.ico">
-    <title><%= htmlWebpackPlugin.options.title %></title>
-  </head>
-  <body>
-    <noscript>
-      <strong>We're sorry but <%= htmlWebpackPlugin.options.title %> doesn't work properly without JavaScript enabled. Please enable it to continue.</strong>
-    </noscript>
-    <div id="app"></div>
-    <!-- built files will be auto injected -->
-  </body>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="stylesheet" type="text/css" href="../src/assets/login.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Se connecter</title>
+    <p>LOGO</p>
+</head>
+<body>
+<main>
+    <div id="page-connexion">
+        <h1>Se connecter</h1>
+        <form id="login" action="../src/model/login.php" method="POST">
+            <div id="container">
+                <label for="username">Identifiant :</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+
+            <div id="container">
+                <label for="password">Mot de passe :</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <!-- Le bouton de soumission -->
+            <button type="submit" id="button-connexion">Connexion</button>
+        </form>
+
+        <!-- Affichage des erreurs -->
+        <?php if (isset($_GET['error'])): ?>
+            <p style="color: red;">Identifiant ou mot de passe incorrect.</p>
+        <?php endif; ?>
+    </div>
+</main>
+
+</body>
 </html>
