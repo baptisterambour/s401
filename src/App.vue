@@ -3,7 +3,8 @@
     <header>
       <nav>
         <router-link to="/">Accueil</router-link> |
-        <router-link to="/about">À propos</router-link>
+        <router-link to="/about">À propos</router-link> |
+        <router-link to="/login">Connexion</router-link>
       </nav>
     </header>
 
