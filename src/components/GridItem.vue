@@ -1,7 +1,7 @@
 <template>
   <div class="grid-item" :style="gridStyle">
     <slot>
-      <p>{{ text }}</p>
+      <p>{{ content }}</p>
     </slot>
   </div>
 </template>

@@ -6,6 +6,7 @@
         :is="item.type"
         :key="index"
         v-bind="item"
+        @click="handleClick(item.content)"
       />
     </main>
   </div>
@@ -15,6 +16,7 @@
 
 import { ref } from 'vue';
 import GridItem from "@/components/GridItem.vue";
+import FormComponent from "@/components/FormComponent.vue";
 
 const layouts = {
   default: [
@@ -23,7 +25,24 @@ const layouts = {
     { type: GridItem, width: 1, height: 1, index: 18, content: 'C' },
     { type: GridItem, width: 3, height: 1, index: 15, content: 'D' },
     { type: GridItem, width: 1, height: 1, index: 9, content: 'E' },
-  ]
+    { type: FormComponent, width: 3, height: 2, index: 10},
+  ],
+  expandedA: [
+    { type: GridItem, width: 6, height: 2, index: 1, content: 'A' },
+    { type: GridItem, width: 2, height: 2, index: 13, content: 'B' },
+    { type: GridItem, width: 1, height: 1, index: 17, content: 'C' },
+    { type: GridItem, width: 3, height: 1, index: 21, content: 'D' },
+    { type: GridItem, width: 1, height: 1, index: 23, content: 'E' },
+    { type: FormComponent, width: 3, height: 2, index: 25 },
+  ],
+};
+
+const handleClick = (content: string) => {
+  if (content === 'A') {
+    currentLayout.value = layouts.expandedA;
+  } else {
+    currentLayout.value = layouts.default;
+  }
 };
 
 const currentLayout = ref(layouts.default);
