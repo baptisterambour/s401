@@ -1,10 +1,14 @@
 <template>
   <div id="app">
     <header>
-      <nav>
+      <nav class="navigation-bar">
         <router-link to="/">Accueil</router-link> |
         <router-link to="/about">À propos</router-link> |
         <router-link to="/login">Connexion</router-link>
+        <button @click="toggleStoreStatus" class="open-station-button">
+          <span :class="{'circle-open': isStationOpen, 'circle-closed': !isStationOpen}"></span>
+          {{ isStationOpen ? 'Magasin ouvert' : 'Magasin fermé' }}
+        </button>
       </nav>
     </header>
 
@@ -17,10 +21,23 @@
 <script>
 export default {
   name: 'App',
+  //Pour le bouton ouverture de la station
+  data() {
+    return {
+      isStationOpen: false,
+    };
+  },
+  methods: {
+    toggleStoreStatus() {
+      this.isStationOpen = !this.isStationOpen; 
+    },
+  },
 };
 </script>
 
 <style>
+
+
 header {
   background-color: #42b983;
   padding: 10px;
@@ -40,5 +57,39 @@ header a:hover {
 
 main {
   padding: 20px;
+}
+
+/**Bouton ouverture de la station */
+/**pour gérer la disposition de la barre de navigation */
+.navigation-bar {
+  display: flex;
+  justify-content:center;
+  align-items: center; 
+}
+
+.open-station-button {
+  background-color: white;
+  color: black;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.circle-open {
+  background-color: green;
+}
+
+.circle-closed {
+  background-color: red;
+}
+
+span {
+  width: 20px;
+  height: 20px; 
+  border-radius: 50%;
+  margin-right: 8px; 
 }
 </style>
