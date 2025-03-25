@@ -36,12 +36,8 @@ export default defineComponent({
 
 <style scoped>
 .grid-item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: lightblue;
   position: relative;
+  background: lightblue;
   border: 1px solid #000;
-  font-size: 20px;
 }
 </style>
