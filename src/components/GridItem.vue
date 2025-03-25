@@ -40,6 +40,7 @@ export default defineComponent({
   align-items: center;
   justify-content: center;
   background: lightblue;
+  position: relative;
   border: 1px solid #000;
   font-size: 20px;
 }
