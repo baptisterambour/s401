@@ -7,9 +7,8 @@
           :key="index"
           v-bind="item"
           :listeProduit="listeProduit"
-      @retirer-produit="retirerProduit"
-      @valider-achat="ouvrirGrandeCaisse"
-      @click="handleClick(item.content)"
+          @retirer-produit="retirerProduit"
+          @valider-achat="ouvrirGrandeCaisse"
       />
     </main>
   </div>
@@ -17,13 +16,12 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import GridItem from "@/components/GridItem.vue";
-import FormComponent from "@/components/FormComponent.vue";
 import CaisseComponent from "@/components/CaisseComponent.vue";
 import ListePompeComponent from "@/components/ListePompeComponent.vue";
 import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
 import CarteEnergieComponent from "@/components/CarteEnergieComponent.vue";
 import StocksComponent from "@/components/StocksComponent.vue";
+import CaisseEtendueComponent from "@/components/CaisseEtendueComponent.vue";
 
 const layouts = {
   default: [
@@ -33,17 +31,13 @@ const layouts = {
     { type: CarteEnergieComponent, width: 2, height: 2, index: 11 },
     { type: StocksComponent, width: 2, height: 1, index: 23 },
   ],
-  expandedA: [
-    { type: GridItem, width: 6, height: 2, index: 1, content: 'A' },
-    { type: GridItem, width: 2, height: 2, index: 13, content: 'B' },
-    { type: GridItem, width: 1, height: 1, index: 17, content: 'C' },
-    { type: GridItem, width: 3, height: 1, index: 21, content: 'D' },
-    { type: GridItem, width: 1, height: 1, index: 23, content: 'E' },
-    { type: FormComponent, width: 3, height: 2, index: 25 },
+  caisseEtendueLayout: [
+    { type: CaisseEtendueComponent, width: 6, height: 4, index: 1 }
   ],
 };
 
 const currentLayout = ref(layouts.default);
+
 const listeProduit = ref([
   { nomProduit: "Produit 1", prix: 25.25 },
   { nomProduit: "Produit 2", prix: 45.99 },
@@ -56,29 +50,15 @@ const retirerProduit = (index: number) => {
 
 const ouvrirGrandeCaisse = () => {
   console.log("Ouverture de la grande caisse...");
-  currentLayout.value = layouts.expandedA;
-};
-
-const handleClick = (content: string) => {
-  if (content === 'A') {
-    currentLayout.value = layouts.expandedA;
-  } else {
-    currentLayout.value = layouts.default;
-  }
+  currentLayout.value = [...layouts.caisseEtendueLayout]; // Copie pour déclencher la réactivité
 };
 </script>
 
-<style scoped>
+<style>
 .container {
   display: flex;
   flex-direction: column;
   height: 100vh;
-}
-.header {
-  background: #333;
-  color: white;
-  text-align: center;
-  padding: 10px;
 }
 .grid {
   display: grid;
