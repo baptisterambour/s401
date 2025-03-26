@@ -17,15 +17,19 @@
 import { ref } from 'vue';
 import GridItem from "@/components/GridItem.vue";
 import FormComponent from "@/components/FormComponent.vue";
+import CaisseComponent from "@/components/CaisseComponent.vue";
+import ListePompeComponent from "@/components/ListePompeComponent.vue";
+import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
+import CarteEnergieComponent from "@/components/CarteEnergieComponent.vue";
+import StocksComponent from "@/components/StocksComponent.vue";
 
 const layouts = {
   default: [
-    { type: GridItem, width: 3, height: 1, index: 1, content: 'A' },
-    { type: GridItem, width: 2, height: 2, index: 7, content: 'B' },
-    { type: GridItem, width: 1, height: 1, index: 18, content: 'C' },
-    { type: GridItem, width: 3, height: 1, index: 15, content: 'D' },
-    { type: GridItem, width: 1, height: 1, index: 9, content: 'E' },
-    { type: FormComponent, width: 3, height: 2, index: 10},
+    { type: CaisseComponent, width: 3, height: 4, index: 1},
+    { type: ListePompeComponent, width: 3, height: 1, index: 4},
+    { type: ListeIncidentsComponent, width: 1, height: 3, index: 10},
+    { type: CarteEnergieComponent, width: 2, height: 2, index: 11},
+    { type: StocksComponent, width: 2, height: 1, index: 23},
   ],
   expandedA: [
     { type: GridItem, width: 6, height: 2, index: 1, content: 'A' },
