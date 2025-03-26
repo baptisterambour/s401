@@ -1,0 +1,166 @@
+<template>
+  <GridItem>
+    <div class="liste-pompe">
+      <div v-for="(pompe, index) in listeProduit" :key="index" class="pompe">
+        <div class="pompe-header">
+          <div :class="['etat', getEtatClass(pompe)]"></div>
+          <h3>{{ pompe.nomPompe }}</h3>
+        </div>
+
+        <div class="carburant">
+          <template v-if="pompe.enFonction && pompe.enUtilisation">
+            <div class="utilisation">
+              <span>{{ pompe.carburantUtilise }}</span>
+              <span>Prix total: {{ calculerPrix(pompe.carburantUtilise) }}€</span>
+            </div>
+          </template>
+          <template v-else>
+            <ul>
+              <li v-for="carburant in pompe.listeCarburantDisponible" :key="carburant">
+                {{ carburant }}
+              </li>
+            </ul>
+          </template>
+        </div>
+
+        <button
+            :class="getButtonClass(pompe)"
+            @click="gererPompe(pompe)"
+        >
+          {{ getButtonText(pompe) }}
+        </button>
+      </div>
+    </div>
+  </GridItem>
+</template>
+
+<script>
+import GridItem from "@/components/GridItem.vue";
+
+export default {
+  components: { GridItem },
+  data() {
+    return {
+      listeProduit: [
+        { nomPompe: "Pompe 1", listeCarburantDisponible: ["SP-95", "Ethanol", "Kérozène"], enFonction: true, enUtilisation: false, carburantUtilise: null },
+        { nomPompe: "Pompe 2", listeCarburantDisponible: ["Électricité"], enFonction: false, enUtilisation: false, carburantUtilise: null },
+        { nomPompe: "Pompe 3", listeCarburantDisponible: ["SP-95", "Ethanol", "Kérozène"], enFonction: true, enUtilisation: true, carburantUtilise: "SP-95" },
+        { nomPompe: "Pompe 4", listeCarburantDisponible: ["SP-95", "Ethanol", "Kérozène"], enFonction: true, enUtilisation: false, carburantUtilise: null },
+        { nomPompe: "Pompe 5", listeCarburantDisponible: ["SP-95", "Ethanol", "Kérozène"], enFonction: false, enUtilisation: false, carburantUtilise: null }
+      ]
+    };
+  },
+  methods: {
+    getButtonText(pompe) {
+      if (!pompe.enFonction) return "Incident";
+      return pompe.enUtilisation ? "Arrêter" : "Payer";
+    },
+    getButtonClass(pompe) {
+      if (!pompe.enFonction) return "incident";
+      return pompe.enUtilisation ? "arreter" : "payer";
+    },
+    gererPompe(pompe) {
+      console.log(`Action sur la pompe: ${pompe.nomPompe}`);
+    },
+    calculerPrix(carburant) {
+      const prixCarburants = { "SP-95": 1.80, "Ethanol": 0.90, "Kérozène": 3.00, "Électricité": 0.25 };
+      return prixCarburants[carburant] ? (prixCarburants[carburant] * 50).toFixed(2) : "N/A";
+    },
+    getEtatClass(pompe) {
+      // Logique pour définir l'état de la pompe
+      if (!pompe.enFonction) return "incident";
+      if (pompe.enUtilisation) return "utilisation";
+      return "enFonction";
+    }
+  }
+};
+</script>
+
+<style>
+.liste-pompe {
+  display: flex;
+  overflow-x: auto;
+  gap: 10px;
+  padding: 10px;
+  white-space: nowrap;
+}
+
+.liste-pompe .pompe {
+  flex: 1 1 120px;
+  background: white;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+
+.liste-pompe .pompe-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.liste-pompe .etat {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.liste-pompe .etat.enFonction {
+  background-color: #25A249;
+}
+
+.liste-pompe .etat.utilisation {
+  background-color: #F1C21B;
+}
+
+.liste-pompe .etat.incident {
+  background-color: #DA1E28;
+}
+
+.liste-pompe .carburant {
+  flex-grow: 1;
+}
+
+.liste-pompe .carburant ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.liste-pompe .utilisation {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.liste-pompe button {
+  padding: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.liste-pompe button.payer {
+  background-color: #2D3648;
+  color: white;
+}
+
+.liste-pompe button.arreter {
+  background-color: #2D3648;
+  color: white;
+}
+
+.liste-pompe button.incident {
+  background-color: #DA1E28;
+  color: white;
+}
+</style>
