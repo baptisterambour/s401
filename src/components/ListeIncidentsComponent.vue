@@ -1,5 +1,5 @@
 <template>
-  <GridItem>
+  <GridItem @click="afficheDetailsIncidents">
     <div class="liste-incident">
       <label>Incidents</label>
       <div class="incidents-list">
@@ -41,6 +41,11 @@ export default {
         { nomIncident: "Pompe 3", resolu: true },
       ]
     };
+  },
+  methods: {
+    afficheDetailsIncidents() {
+      this.$router.push({ name: 'IncidentNiv1Niv2' });
+    }
   }
 };
 </script>
