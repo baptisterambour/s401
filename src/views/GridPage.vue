@@ -1,16 +1,15 @@
 <template>
-  <div class="container">
-    <main class="grid">
-      <component
-          v-for="(item, index) in currentLayout"
-          :is="item.type"
-          :key="index"
-          v-bind="item"
-          :listeProduit="listeProduit"
-          @retirer-produit="retirerProduit"
-          @valider-achat="ouvrirGrandeCaisse"
-      />
-    </main>
+  <div class="grid">
+
+    <component
+        v-for="(item, index) in currentLayout"
+        :is="item.type || 'div'"
+        :key="index"
+        v-bind="item"
+        :listeProduit="listeProduit"
+        @retirer-produit="retirerProduit"
+        @valider-achat="ouvrirGrandeCaisse"
+    />
   </div>
 </template>
 
@@ -37,7 +36,6 @@ const layouts = {
 };
 
 const currentLayout = ref(layouts.default);
-
 const listeProduit = ref([
   { nomProduit: "Produit 1", prix: 25.25 },
   { nomProduit: "Produit 2", prix: 45.99 },
@@ -50,28 +48,18 @@ const retirerProduit = (index: number) => {
 
 const ouvrirGrandeCaisse = () => {
   console.log("Ouverture de la grande caisse...");
-  currentLayout.value = [...layouts.caisseEtendueLayout]; // Copie pour déclencher la réactivité
+  currentLayout.value = layouts.caisseEtendueLayout;
 };
 </script>
 
 <style scoped>
-.container {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-}
-.header {
-  background: #333;
-  color: white;
-  text-align: center;
-  padding: 10px;
-}
 .grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(4, 1fr);
   gap: 10px;
-  padding: 20px;
+  padding: 0;
   flex-grow: 1;
+  height: calc(95vh - 20px);
 }
 </style>

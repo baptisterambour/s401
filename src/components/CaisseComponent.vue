@@ -30,7 +30,10 @@ import GridItem from "@/components/GridItem.vue";
 export default {
   components: { GridItem },
   props: {
-    listeProduit: Array
+    listeProduit: {
+      type: Array,
+      default: () => []
+    }
   },
   computed: {
     totalPrix() {
