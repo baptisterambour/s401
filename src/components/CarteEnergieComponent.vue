@@ -113,10 +113,9 @@ export default {
 .carte-energie .ligne {
   display: flex;
   flex-wrap: wrap;
+  gap: 15px;
   margin-bottom: 10px;
-  margin-left: 5px;
-  margin-right: 5px;
-  width: calc(100% - 10px);
+  width: 100%;
 }
 
 .carte-energie .champ {
@@ -124,7 +123,6 @@ export default {
   flex-direction: column;
   flex-grow: 1;
   min-width: 0;
-  margin-right: 5px;
   box-sizing: border-box;
 }
 
@@ -137,19 +135,6 @@ export default {
   justify-content: center;
 }
 
-.carte-energie .ligne.bouton-container button {
-  padding: 10px 15px;
-  font-size: 16px;
-}
-
-input[type="number"] {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 30%;
-  max-width: 100px;
-  margin-right: 5px;
-  box-sizing: border-box;
-}
 
 .carte-energie .ligne .champ:last-child {
   margin-right: 0;

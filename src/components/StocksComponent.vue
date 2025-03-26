@@ -71,7 +71,7 @@ export default {
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
-  padding: 15px;
+  padding: 10px;
   border: 2px solid var(--base-400);
   border-radius: 8px;
   background-color: var(--primary-color);
@@ -86,7 +86,7 @@ export default {
 
 .stocks .produit-name {
   font-weight: bold;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .stocks .produit-status {

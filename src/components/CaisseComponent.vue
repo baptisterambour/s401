@@ -5,7 +5,7 @@
         <div v-for="(produit, index) in listeProduit" :key="index" class="produit">
           <span class="nom">{{ produit.nomProduit }}</span>
           <span class="prix">{{ produit.prix.toFixed(2) }}€</span>
-          <button @click="retirerProduit(index)" class="retirer">Retirer</button>
+          <button @click="retirerProduit(index)">Retirer</button>
         </div>
       </div>
 
@@ -17,7 +17,7 @@
           <label>Prix total : {{ totalPrix.toFixed(2) }}€</label>
           <label>Eligible TR : {{ totalEligibleTR.toFixed(2) }}€</label>
         </div>
-        <button class="valider">Valider ></button>
+        <button>Valider ></button>
       </div>
     </div>
   </GridItem>
@@ -81,6 +81,12 @@ export default {
   border-bottom: 1px solid var(--base-600);
 }
 
+.produit button {
+  background-color: var(--base-200);
+  color: var(--base-900);
+  border: 1px solid var(--base-900);
+}
+
 .caisse .nom {
   flex: 1;
 }
@@ -108,6 +114,10 @@ export default {
   border: 1px solid var(--base-900);
   background: var(--primary-color);
   margin: 0 10px 10px;
+}
+
+.total button {
+  padding: 20px 30px;
 }
 
 .caisse .totaux {

@@ -14,7 +14,7 @@
     /* accent colors */
     --accent-yellow: #FFD43A;
     --accent-red: #DA1E28;
-    --accent-green: #2EDB4B;
+    --accent-green: #25A249;
     --accent-blue: #34AFF7;
     --accent-purple: #F134F7;
     --accent-orange: #FE9D35;
@@ -37,9 +37,10 @@ main {
 }
 
 body {
-    font-family: "Roboto", sans-serif;
+    font-family: "Inter", sans-serif;
     margin: 0;
     padding: 0;
+    font-weight: bold;
 }
 
 * {
@@ -47,12 +48,11 @@ body {
 }
 
 p {
-    font-size: 10px;
+    font-size: 12px;
 }
 
 h2 {
     font-size: 16px;
-    font-weight: bold;
 }
 
 button {
@@ -63,11 +63,11 @@ button {
     cursor: pointer;
     font-weight: bold;
     border-radius: 5px;
-    font-size: 12px;
+    font-size: 16px;
 }
 
 label {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: bold;
 }
 

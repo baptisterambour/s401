@@ -7,18 +7,26 @@
             v-for="(incident, index) in listeProduit"
             :key="index"
             class="incident"
+            v-show="incident.level < 3"
+            :style="{
+            backgroundColor: incident.resolu ? 'var(--accent-green-light)' : ''
+          }"
         >
-          <div class="incident-header">
+          <div class="incident-header"
+
+          >
             <div class="etat"
                  :style="{
-                backgroundColor: 'var(--accent-red)',
+                backgroundColor: incident.level === 3 ? 'var(--accent-red)' : incident.level === 2 ? 'var(--accent-orange)' : 'var(--accent-yellow)',
                 transform: 'rotate(45deg)'
               }"
             ></div>
             <span class="incident-name">{{ incident.nomIncident }}</span>
           </div>
 
-          <span class="incident-status">{{ incident.resolu ? 'Résolu' : 'Non résolu' }}</span>
+          <span class="incident-status" :style="{
+            color: incident.resolu ? 'var(--accent-green)' : ''
+          }">{{ incident.resolu ? 'Résolu' : 'Non résolu' }}</span>
         </div>
       </div>
     </div>
@@ -26,6 +34,9 @@
 </template>
 
 <script>
+
+// TODO: faire de 'incident' un component à part qui pourra être réutilisé dans les pompes (pour être ocnforme à la maquette)
+
 import GridItem from "@/components/GridItem.vue";
 
 export default {

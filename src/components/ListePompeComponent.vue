@@ -23,7 +23,7 @@
           </template>
         </div>
 
-        <button
+        <button v-show="pompe.enFonction"
             :class="getButtonClass(pompe)"
             @click="gererPompe(pompe)"
         >
@@ -53,11 +53,9 @@ export default {
   },
   methods: {
     getButtonText(pompe) {
-      if (!pompe.enFonction) return "Incident";
       return pompe.enUtilisation ? "Arrêter" : "Payer";
     },
     getButtonClass(pompe) {
-      if (!pompe.enFonction) return "incident";
       return pompe.enUtilisation ? "arreter" : "payer";
     },
     gererPompe(pompe) {
@@ -131,12 +129,12 @@ export default {
 
 .liste-pompe .carburant {
   flex-grow: 1;
+  font-weight: normal;
+
 }
 
 .liste-pompe .carburant ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+  padding: 0 20px;
 }
 
 .liste-pompe .utilisation {
