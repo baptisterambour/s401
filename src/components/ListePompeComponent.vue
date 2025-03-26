@@ -23,7 +23,7 @@
           </template>
         </div>
 
-        <button
+        <button v-show="pompe.enFonction"
             :class="getButtonClass(pompe)"
             @click="gererPompe(pompe)"
         >
@@ -46,17 +46,16 @@ export default {
         { nomPompe: "Pompe 2", listeCarburantDisponible: ["Électricité"], enFonction: false, enUtilisation: false, carburantUtilise: null },
         { nomPompe: "Pompe 3", listeCarburantDisponible: ["SP-95", "Ethanol", "Kérozène"], enFonction: true, enUtilisation: true, carburantUtilise: "SP-95" },
         { nomPompe: "Pompe 4", listeCarburantDisponible: ["SP-95", "Ethanol", "Kérozène"], enFonction: true, enUtilisation: false, carburantUtilise: null },
-        { nomPompe: "Pompe 5", listeCarburantDisponible: ["SP-95", "Ethanol", "Kérozène"], enFonction: false, enUtilisation: false, carburantUtilise: null }
+        { nomPompe: "Pompe 5", listeCarburantDisponible: ["SP-95", "Ethanol", "Kérozène"], enFonction: false, enUtilisation: false, carburantUtilise: null },
+        { nomPompe: "Pompe 6", listeCarburantDisponible: ["SP-95", "Ethanol", "Kérozène"], enFonction: false, enUtilisation: false, carburantUtilise: null }
       ]
     };
   },
   methods: {
     getButtonText(pompe) {
-      if (!pompe.enFonction) return "Incident";
       return pompe.enUtilisation ? "Arrêter" : "Payer";
     },
     getButtonClass(pompe) {
-      if (!pompe.enFonction) return "incident";
       return pompe.enUtilisation ? "arreter" : "payer";
     },
     gererPompe(pompe) {
@@ -82,20 +81,20 @@ export default {
   overflow-x: auto;
   gap: 10px;
   padding: 10px;
+  height: calc(100% - 20px);
   white-space: nowrap;
 }
 
 .liste-pompe .pompe {
-  flex: 1 1 120px;
-  background: white;
-  border: 2px solid #ddd;
+  background: var(--primary-color);
+  border: 2px solid var(--base-400);
   border-radius: 10px;
   padding: 10px;
-  text-align: center;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 5px;
+  width: 150px;
 }
 
 
@@ -106,6 +105,10 @@ export default {
   gap: 5px;
 }
 
+.liste-pompe .pompe-header h3 {
+  margin: 5px;
+}
+
 .liste-pompe .etat {
   width: 20px;
   height: 20px;
@@ -113,25 +116,25 @@ export default {
 }
 
 .liste-pompe .etat.enFonction {
-  background-color: #25A249;
+  background-color: var(--accent-green);
 }
 
 .liste-pompe .etat.utilisation {
-  background-color: #F1C21B;
+  background-color: var(--accent-orange);
 }
 
 .liste-pompe .etat.incident {
-  background-color: #DA1E28;
+  background-color: var(--accent-red);
 }
 
 .liste-pompe .carburant {
   flex-grow: 1;
+  font-weight: normal;
+
 }
 
 .liste-pompe .carburant ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+  padding: 0 20px;
 }
 
 .liste-pompe .utilisation {
@@ -140,27 +143,15 @@ export default {
   gap: 5px;
 }
 
-.liste-pompe button {
-  padding: 8px;
-  border: none;
-  cursor: pointer;
-  font-weight: bold;
-  border-radius: 5px;
-  font-size: 12px;
-}
 
-.liste-pompe button.payer {
-  background-color: #2D3648;
-  color: white;
-}
 
 .liste-pompe button.arreter {
-  background-color: #2D3648;
-  color: white;
+  background-color: var(--accent-red);
+  color: var(--primary-color);
 }
 
 .liste-pompe button.incident {
-  background-color: #DA1E28;
+  background-color: var(--accent-orange);
   color: white;
 }
 </style>

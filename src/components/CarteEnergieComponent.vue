@@ -3,7 +3,7 @@
     <div class="carte-energie">
       <div class="button-container">
         <button>Créer</button>
-        <button>Pertes</button>
+        <button class="not-selected">Pertes</button>
       </div>
       <div class="formulaire">
         <div class="ligne">
@@ -20,7 +20,7 @@
         <div class="ligne">
           <div class="champ">
             <label>Code Postal</label>
-            <input type="number" min="1001" max="99138"/>
+            <input type="number" min="1001" max="99138" />
           </div>
           <div class="champ">
             <label>Ville</label>
@@ -93,8 +93,13 @@ export default {
 .carte-energie .button-container button {
   font-size: 20px;
   padding: 7px 20px;
-  border-radius: 0px;
-  border: 1px solid black;
+  border-radius: 0;
+}
+
+.carte-energie .button-container button.not-selected {
+  background: var(--base-200);
+  border: 2px solid var(--base-900);
+  color: var(--base-900);
 }
 
 .carte-energie .formulaire {
@@ -108,18 +113,16 @@ export default {
 .carte-energie .ligne {
   display: flex;
   flex-wrap: wrap;
+  gap: 15px;
   margin-bottom: 10px;
-  margin-left: 5px;
-  margin-right: 5px;
-  width: calc(100% - 10px);
+  width: 100%;
 }
 
 .carte-energie .champ {
   display: flex;
   flex-direction: column;
-  flex: 1 1 30%;
+  flex-grow: 1;
   min-width: 0;
-  margin-right: 5px;
   box-sizing: border-box;
 }
 
@@ -127,39 +130,11 @@ export default {
   margin-right: 0;
 }
 
-.carte-energie .champ input {
-  padding: 6px;
-  font-size: 12px;
-  width: 100%;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  box-sizing: border-box;
-}
-
 .carte-energie .ligne.bouton-container {
   display: flex;
   justify-content: center;
 }
 
-.carte-energie .ligne.bouton-container button {
-  padding: 10px 15px;
-  font-size: 16px;
-  background-color: #2D3648;
-  color: white;
-  border: none;
-  cursor: pointer;
-  border-radius: 5px;
-  width: auto;
-  max-width: 250px;
-  font-weight: bold;
-}
-
-.carte-energie .ligne .champ {
-  flex: 1 1 30%;
-  min-width: 150px;
-  margin-right: 5px;
-  box-sizing: border-box;
-}
 
 .carte-energie .ligne .champ:last-child {
   margin-right: 0;

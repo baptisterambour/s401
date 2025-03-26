@@ -54,11 +54,17 @@ const ouvrirGrandeCaisse = () => {
 };
 </script>
 
-<style>
+<style scoped>
 .container {
   display: flex;
   flex-direction: column;
   height: 100vh;
+}
+.header {
+  background: #333;
+  color: white;
+  text-align: center;
+  padding: 10px;
 }
 .grid {
   display: grid;
