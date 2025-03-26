@@ -5,7 +5,7 @@
         <CaisseComponent :listeProduit="listeProduit" />
       </div>
       <div class="caisse-extended-right">
-        
+
       </div>
       </div>
       <CaisseComponent :listeProduit="listeProduit" />
