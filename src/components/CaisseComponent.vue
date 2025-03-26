@@ -5,19 +5,20 @@
         <div v-for="(produit, index) in listeProduit" :key="index" class="produit">
           <span class="nom">{{ produit.nomProduit }}</span>
           <span class="prix">{{ produit.prix.toFixed(2) }}€</span>
-          <button @click="retirerProduit(index)">Retirer</button>
+          <button @click="$emit('retirer-produit', index)" class="retirer">Retirer</button>
         </div>
       </div>
 
       <div class="search">
         <input type="search" placeholder="Search" class="search-bar"/>
       </div>
+
       <div class="total">
         <div class="totaux">
           <label>Prix total : {{ totalPrix.toFixed(2) }}€</label>
           <label>Eligible TR : {{ totalEligibleTR.toFixed(2) }}€</label>
         </div>
-        <button>Valider ></button>
+        <button @click="$emit('valider-achat')" class="valider">Valider ></button>
       </div>
     </div>
   </GridItem>
@@ -28,14 +29,8 @@ import GridItem from "@/components/GridItem.vue";
 
 export default {
   components: { GridItem },
-  data() {
-    return {
-      listeProduit: [
-        { nomProduit: "Produit 1", prix: 25.25 },
-        { nomProduit: "Produit 2", prix: 45.99 },
-        { nomProduit: "Produit 3", prix: 10.50 }
-      ]
-    };
+  props: {
+    listeProduit: Array
   },
   computed: {
     totalPrix() {
@@ -45,11 +40,6 @@ export default {
       return this.listeProduit
           .filter(produit => produit.prix < 20)
           .reduce((sum, produit) => sum + produit.prix, 0);
-    }
-  },
-  methods: {
-    retirerProduit(index) {
-      this.listeProduit.splice(index, 1);
     }
   }
 };
