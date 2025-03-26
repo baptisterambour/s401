@@ -1,6 +1,6 @@
 <template>
-  <div class="container">
-    <main class="grid">
+  <div class="grid">
+
       <component
         v-for="(item,index) in currentLayout"
         :is="item.type"
@@ -8,7 +8,6 @@
         v-bind="item"
         @click="handleClick(item.content)"
       />
-    </main>
   </div>
 </template>
 
@@ -54,23 +53,13 @@ const currentLayout = ref(layouts.default);
 </script>
 
 <style scoped>
-.container {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-}
-.header {
-  background: #333;
-  color: white;
-  text-align: center;
-  padding: 10px;
-}
 .grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(4, 1fr);
   gap: 10px;
-  padding: 20px;
+  padding: 0;
   flex-grow: 1;
+  height: calc(95vh - 20px);
 }
 </style>

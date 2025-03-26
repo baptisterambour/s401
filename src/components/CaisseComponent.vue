@@ -69,7 +69,7 @@ export default {
   flex-direction: column;
   gap: 10px;
   padding: 10px;
-  border: 1px solid black;
+  border: 1px solid var(--base-900);
   margin: 10px;
 }
 
@@ -78,7 +78,7 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 10px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--base-600);
 }
 
 .caisse .nom {
@@ -105,10 +105,9 @@ export default {
   align-items: stretch;
   justify-content: space-between;
   padding: 10px;
-  border: 1px solid black;
-  background: white;
-  margin: 10px;
-  margin-top: 0px;
+  border: 1px solid var(--base-900);
+  background: var(--primary-color);
+  margin: 0 10px 10px;
 }
 
 .caisse .totaux {
@@ -117,22 +116,4 @@ export default {
   justify-content: center;
 }
 
-.caisse .valider {
-  flex-grow: 0;
-  width: auto;
-  max-width: 150px;
-  padding: 10px;
-  border: 1px solid black;
-  cursor: pointer;
-  font-weight: bold;
-  background: #2D3648;
-  color: white;
-}
-
-.caisse .retirer {
-  border: 1px solid black;
-  font-weight: bold;
-  border-radius: 0px;
-  background: #EDF0F7;
-}
 </style>
