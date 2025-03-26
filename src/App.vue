@@ -22,13 +22,13 @@ export default {
 
 <style>
 header {
-  background-color: #42b983;
+  background-color: var(--primary-color);
+  border-bottom: 1px solid var(--base-900);
   padding: 10px;
   text-align: center;
 }
 
 header a {
-  color: white;
   margin: 0 15px;
   text-decoration: none;
   font-weight: bold;
@@ -36,9 +36,5 @@ header a {
 
 header a:hover {
   text-decoration: underline;
-}
-
-main {
-  padding: 20px;
 }
 </style>

@@ -37,7 +37,7 @@ export default defineComponent({
 <style scoped>
 .grid-item {
   position: relative;
-  background: #EDF0F7;
-  border: 1px solid #000;
+  background: var(--base-200);
+  border: 1px solid var(--base-900);
 }
 </style>
