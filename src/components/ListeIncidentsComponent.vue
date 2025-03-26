@@ -8,7 +8,6 @@
             :key="index"
             class="incident"
         >
-          <!-- Carré avec la rotation à 90° et nom sur la même ligne -->
           <div class="incident-header">
             <div class="etat"
                  :style="{
@@ -19,7 +18,6 @@
             <span class="incident-name">{{ incident.nomIncident }}</span>
           </div>
 
-          <!-- L'état sur une nouvelle ligne -->
           <span class="incident-status">{{ incident.resolu ? 'Résolu' : 'Non résolu' }}</span>
         </div>
       </div>
