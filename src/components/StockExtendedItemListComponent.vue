@@ -1,16 +1,21 @@
 <template>
   <div class="stock-extended-list-container">
+
     <h3>🔋Stocks</h3>
     <input type="text" id="stock-extended-search-bar" />
+
     <div id="stock-extended-item-container">
       <p v-if="loading" class="stock-extended-center-message">Chargement...</p>
       <p v-if="error" class="error stock-extended-center-message">{{ error }}</p>
-      <StockExtendedItemListContentComponent
-          v-for="item in items"
-          :key="item.id"
-          :item="item"
-          @select="sendData"
-      />
+
+      <div v-if="items.length > 0">
+        <StockExtendedItemListContentComponent
+            v-for="item in items"
+            :key="item.id"
+            :item="item"
+            @select="sendData"
+        />
+      </div>
     </div>
   </div>
 </template>
