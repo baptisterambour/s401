@@ -9,6 +9,7 @@
         :listeProduit="listeProduit"
         @retirer-produit="retirerProduit"
         @valider-achat="ouvrirGrandeCaisse"
+        @retour-grid="revenirAuGrid"
     />
   </div>
 </template>
@@ -47,8 +48,11 @@ const retirerProduit = (index: number) => {
 };
 
 const ouvrirGrandeCaisse = () => {
-  console.log("Ouverture de la grande caisse...");
   currentLayout.value = layouts.caisseEtendueLayout;
+};
+
+const revenirAuGrid = () => {
+  currentLayout.value = layouts.default;
 };
 </script>
 
