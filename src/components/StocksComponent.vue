@@ -22,6 +22,7 @@ import GridItem from "@/components/GridItem.vue";
 
 export default {
   components: { GridItem },
+  name: "StocksComponent",
   data() {
     return {
       listeProduit: [

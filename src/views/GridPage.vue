@@ -9,7 +9,7 @@
           :listeProduit="listeProduit"
       @retirer-produit="retirerProduit"
       @valider-achat="ouvrirGrandeCaisse"
-      @click="handleClick(item.content)"
+      @click="handleClick(item.type.name)"
       />
     </main>
   </div>
@@ -24,6 +24,7 @@ import ListePompeComponent from "@/components/ListePompeComponent.vue";
 import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
 import CarteEnergieComponent from "@/components/CarteEnergieComponent.vue";
 import StocksComponent from "@/components/StocksComponent.vue";
+import StockExtendedComponent from "@/components/StockExtendedComponent.vue";
 
 const layouts = {
   default: [
@@ -41,6 +42,9 @@ const layouts = {
     { type: GridItem, width: 1, height: 1, index: 23, content: 'E' },
     { type: FormComponent, width: 3, height: 2, index: 25 },
   ],
+  stocksExtended: [
+    {type: StockExtendedComponent, width:6, height:4,index: 1}
+  ]
 };
 
 const currentLayout = ref(layouts.default);
@@ -60,10 +64,12 @@ const ouvrirGrandeCaisse = () => {
 };
 
 const handleClick = (content: string) => {
-  if (content === 'A') {
-    currentLayout.value = layouts.expandedA;
+  console.log("clique sur " + content)
+  if (content === 'StocksComponent') {
+    currentLayout.value = layouts.stocksExtended;
   } else {
-    currentLayout.value = layouts.default;
+    if(!content.startsWith("StockExtended"))
+      currentLayout.value = layouts.default;
   }
 };
 </script>
