@@ -1,7 +1,7 @@
 <template>
   <div class="list-item" @click="handleClick">
     <span class="stock-indicator" :class="stockColor"></span>
-    {{ item.name }} (Stock: {{ item.stock}}
+    {{ item.nameProduit }} (Stock: {{ item.qteEnStock}}
   </div>
 </template>
 
@@ -12,8 +12,8 @@ export default {
   },
   computed: {
     stockColor() {
-      if(this.item.stock >= 10) return "green"; // a voir pour plutot utiliser un seuil defini
-      if(this.item.stock >= 5) return "yellow";
+      if(this.item.qteEnStock >= 10) return "green"; // a voir pour plutot utiliser un seuil defini
+      if(this.item.qteEnStock >= 5) return "yellow";
       return "red";
     }
   },

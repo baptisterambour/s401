@@ -36,9 +36,8 @@ export default {
   async mounted() {
     try {
       const response = await fetch("https://linserv-info-01/~pk203743/S401/fetchProduits.php");
-      let data = await response.json();
       this.items = await response.json();
-      console.log(data);
+      console.log(this.items);
     } catch (err) {
       this.error = err.message;
     } finally {
