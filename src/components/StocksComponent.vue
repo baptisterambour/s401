@@ -1,7 +1,7 @@
 <template>
   <GridItem>
     <div class="stocks">
-      <label>Stocks</label>
+      <h2>Stocks</h2>
       <div class="produits-list">
         <div v-for="(produit, index) in listeProduit" :key="index" class="produit">
           <div class="produit-header">
@@ -48,6 +48,7 @@ export default {
   flex-direction: column;
   gap: 10px;
   height: 100%;
+  padding: 0 10px;
 }
 
 .stocks label {
@@ -71,13 +72,11 @@ export default {
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
-  padding: 15px;
-  border: 2px solid #ddd;
+  padding: 10px;
+  border: 2px solid var(--base-400);
   border-radius: 8px;
-  background-color: white;
+  background-color: var(--primary-color);
   margin-top: 2px;
-  margin-right: 10px;
-  margin-left: 10px;
 }
 
 .stocks .produit-header {
@@ -88,30 +87,29 @@ export default {
 
 .stocks .produit-name {
   font-weight: bold;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .stocks .produit-status {
   font-size: 12px;
-  color: gray;
 }
 
 .stocks .etat {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background-color: #ccc;
+  background-color: var(--primary-color);
 }
 
 .stocks .etat.disponible {
-  background-color: #25A249;
+  background-color: var(--accent-green);
 }
 
 .stocks .etat.quantite-faible {
-  background-color: #F1C21B;
+  background-color: var(--accent-orange);
 }
 
 .stocks .etat.rupture {
-  background-color: #DA1E28;
+  background-color: var(--accent-red);
 }
 </style>
