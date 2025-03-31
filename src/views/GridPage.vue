@@ -23,6 +23,9 @@ import ListePompeComponent from "@/components/ListePompeComponent.vue";
 import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
 import CarteEnergieComponent from "@/components/CarteEnergieComponent.vue";
 import StocksComponent from "@/components/StocksComponent.vue";
+import StockGerantComponent from "@/components/StockGerantComponent.vue";
+import ProduitGerantComponent from "@/components/ProduitGerantComponent.vue";
+import EmpGerantComponent from "@/components/EmpGerantComponent.vue";
 
 const layouts = {
   default: [
@@ -40,9 +43,17 @@ const layouts = {
     { type: GridItem, width: 1, height: 1, index: 23, content: 'E' },
     { type: FormComponent, width: 3, height: 2, index: 25 },
   ],
+  gerant: [
+    {type: CaisseComponent, width: 3, height: 2, index:1},
+    {type: ListePompeComponent, width: 3, height: 1,index: 4},
+    {type: StockGerantComponent, width:2, height: 1,index:10},
+    {type: EmpGerantComponent,width:1,height: 1,index:12},
+    {type: ListeIncidentsComponent, width: 1, height: 2,index:15},
+    {type:ProduitGerantComponent,width:2,height:1,index:16},
+  ],
 };
 
-const currentLayout = ref(layouts.default);
+const currentLayout = ref(layouts.gerant);
 const listeProduit = ref([
   { nomProduit: "Produit 1", prix: 25.25 },
   { nomProduit: "Produit 2", prix: 45.99 },
