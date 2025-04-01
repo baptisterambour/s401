@@ -5,17 +5,9 @@
     <button class="full-button">Éditer offres</button>
   </GridItem>
 </template>
-<script lang="ts">
+
+<script setup lang="ts">
 import GridItem from "@/components/GridItem.vue";
-
-export default{
-  name: "CarteCreditEnergieComponent",
-  components: {GridItem},
-  data() {
-    return {}
-  }
-}
-
 </script>
 
 <style>

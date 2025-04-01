@@ -17,27 +17,26 @@
   </GridItem>
 </template>
 
-<script>
+<script setup lang="ts">
+import { ref } from 'vue';
 import GridItem from "@/components/GridItem.vue";
 
-export default {
-  components: { GridItem },
-  data() {
-    return {
-      listeProduit: [
-        { nomProduit: "E10", disponible: false, quantiteFaible: true },
-        { nomProduit: "Eau minérale 6 x 50cl", disponible: true, quantiteFaible: true },
-        { nomProduit: "SP-95", disponible: true, quantiteFaible: true }
-      ]
-    };
-  },
-  methods: {
-    getEtatClass(produit) {
-      if (!produit.disponible) return "rupture";
-      if (produit.quantiteFaible) return "quantite-faible";
-      return "disponible";
-    }
-  }
+interface Produit {
+  nomProduit: string;
+  disponible: boolean;
+  quantiteFaible: boolean;
+}
+
+const listeProduit = ref<Produit[]>([
+  { nomProduit: "E10", disponible: false, quantiteFaible: true },
+  { nomProduit: "Eau minérale 6 x 50cl", disponible: true, quantiteFaible: true },
+  { nomProduit: "SP-95", disponible: true, quantiteFaible: true }
+]);
+
+const getEtatClass = (produit: Produit) => {
+  if (!produit.disponible) return "rupture";
+  if (produit.quantiteFaible) return "quantite-faible";
+  return "disponible";
 };
 </script>
 

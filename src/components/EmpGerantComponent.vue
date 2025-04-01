@@ -2,7 +2,7 @@
   <GridItem id="emp-container">
     <h3>👤Employés</h3>
     <div id="emp-list-container" >
-      <div class="emp-item" v-for="(emp,index) in Employes" :key="index">
+      <div class="emp-item" v-for="(emp,index) in employes" :key="index">
         <div class="emp-item-icon-name">
           <img :src="emp.img" alt="icon utilisateur" width="35px" height="35px" />
           <p>{{emp.nom +" "+ emp.prenom}}</p>
@@ -13,23 +13,23 @@
   </GridItem>
 </template>
 
-<script lang="ts">
-
+<script setup lang="ts">
+import { ref } from 'vue';
 import GridItem from "@/components/GridItem.vue";
 import UtilisateurIcon from "@/assets/utilisateur.png";
 
-  export default {
-    name: "EmpGerantComponent",
-    components: {GridItem},
-    data() {
-      return {
-        Employes: [
-          {nom:"Doe",prenom: "John",heureDebutTravail:"8:00AM",heureFinTravail:"12:00AM",img:UtilisateurIcon},
-          {nom:"Doe",prenom: "John",heureDebutTravail:"8:00AM",heureFinTravail:"12:00AM",img:UtilisateurIcon},
-        ]
-      }
-    },
-  }
+interface Employe {
+  nom: string;
+  prenom: string;
+  heureDebutTravail: string;
+  heureFinTravail: string;
+  img: string;
+}
+
+const employes = ref<Employe[]>([
+  {nom: "Doe", prenom: "John", heureDebutTravail: "8:00AM", heureFinTravail: "12:00AM", img: UtilisateurIcon},
+  {nom: "Doe", prenom: "John", heureDebutTravail: "8:00AM", heureFinTravail: "12:00AM", img: UtilisateurIcon},
+]);
 </script>
 
 <style>

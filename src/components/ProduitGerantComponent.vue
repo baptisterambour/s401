@@ -9,31 +9,31 @@
   </GridItem>
 </template>
 
-<script lamg="ts">
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
 import GridItem from "@/components/GridItem.vue";
 
-export default{
-  name: "ProduitGerantComponent",
-  components: {GridItem},
-  data() {
-    return {
-      items: [],
-      error: null,
-      loading: true,
-    }
-  },
-  async mounted() {
-    try {
-      const response = await fetch("https://linserv-info-01/~pk203743/S401/fetchProduits.php"); // TODO a remplacer par le bon script
-      this.items = await response.json();
-      console.log(this.items);
-    }catch(err) {
-      this.error = err.message;
-    } finally {
-      this.loading = false ;
-    }
-  }
+interface Produit {
+  id: number;
+  nomProduit: string;
+  qteEnStock: number;
 }
+
+const items = ref<Produit[]>([]);
+const error = ref<string | null>(null);
+const loading = ref(true);
+
+onMounted(async () => {
+  try {
+    const response = await fetch("https://linserv-info-01/~pk203743/S401/fetchProduits.php");
+    items.value = await response.json();
+    console.log(items.value);
+  } catch(err) {
+    error.value = err instanceof Error ? err.message : 'Une erreur est survenue';
+  } finally {
+    loading.value = false;
+  }
+});
 </script>
 
 <style>
