@@ -1,5 +1,5 @@
 <template>
-  <div class="stock-extended-list-container">
+  <div id="stock-extended-list-container">
 
     <h3>🔋Stocks</h3>
     <input type="text" id="stock-extended-search-bar" />
@@ -52,10 +52,11 @@ export default {
 </script>
 
 <style scoped>
-.stock-extended-list-container {
+#stock-extended-list-container {
   flex: 1;
   background-color: lightblue;
   padding: 10px;
+  border: 2px solid black;
 }
 
 .stock-extended-center-message {
@@ -69,5 +70,6 @@ export default {
 
 #stock-extended-search-bar {
   width: 100%;
+  margin-bottom: 20px;
 }
 </style>

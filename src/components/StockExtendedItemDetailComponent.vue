@@ -1,21 +1,21 @@
 <template>
   <div id="stock-extended-detail-parent-container">
     <div v-if="data">
-      <p v-if="data">Sélectionné : {{ data.name }}</p>
+      <p v-if="data">{{ data.nomProduit }}</p>
       <div id="stock-extended-detail-container">
 
         <div id="stock-extended-detail-horizontal-info-container">
           <div id="stock-extended-detail-unity">
             <p>Stock</p>
-            <p>{{data.stocks }}</p>
+            <p>{{ data.qteEnStock }}</p>
           </div>
           <div id="stock-extended-detail-price">
             <p>Prix de vente</p>
-            <p>{{ data.prix_vente}}</p>
+            <p>{{ data.prix }}</p>
           </div>
           <div id="stock-extended-detail-price-buy">
             <p>Prix achat</p>
-            <p>{{data.prix_achat}}</p>
+            <p>{{ data.prix_achat }}</p>
           </div>
         </div>
 
@@ -44,14 +44,15 @@ export default {
   flex: 1;
   background-color: lightcoral;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  padding-left: 20px;
   flex-direction: column;
+  border: 2px solid black;
 }
 
 #stock-extended-detail-horizontal-info-container {
   display: flex;
   flex-direction: row;
+  gap:50px;
 
 }
 </style>

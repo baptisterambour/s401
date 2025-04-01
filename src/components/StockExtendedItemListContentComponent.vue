@@ -1,7 +1,7 @@
 <template>
   <div class="list-item" @click="handleClick">
     <span class="stock-indicator" :class="stockColor"></span>
-    {{ item.nameProduit }} (Stock: {{ item.qteEnStock}}
+    {{ item.nomProduit }} Stock: {{ item.qteEnStock}}
   </div>
 </template>
 
