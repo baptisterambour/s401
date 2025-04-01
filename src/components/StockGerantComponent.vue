@@ -2,6 +2,7 @@
   <GridItem class="stock-extended-list-container">
     <div >
       <h3>🔋Stocks</h3>
+      <!-- TODO fait en sorte que cette vue montre seulement la liste des stocks en seuil critique -->
       <div id="stock-extended-item-container">
         <p v-if="loading" class="stock-extended-center-message">Chargement...</p>
         <p v-if="error" class="error stock-extended-center-message">{{ error }}</p>
@@ -47,7 +48,7 @@ export default{
 <style>
 .stock-extended-list-container {
   flex: 1;
-  padding: 10px;
+  padding-left: 10px;
 }
 
 .stock-extended-center-message {
