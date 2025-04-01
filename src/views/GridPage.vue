@@ -75,6 +75,5 @@ const handleClick = (content: string) => {
   gap: 10px;
   padding: 0;
   flex-grow: 1;
-  height: calc(95vh - 20px);
 }
 </style>
