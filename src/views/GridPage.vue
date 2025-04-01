@@ -9,36 +9,32 @@
           :listeProduit="listeProduit"
       @retirer-produit="retirerProduit"
       @valider-achat="ouvrirGrandeCaisse"
-      @click="handleClick(item.content)"
+      @aggrandir-pompe="aggrandirPompe"
+
       />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import GridItem from "@/components/GridItem.vue";
-import FormComponent from "@/components/FormComponent.vue";
+
 import CaisseComponent from "@/components/CaisseComponent.vue";
-import ListePompesComponent from "@/components/ListePompesComponent.vue";
+import ListePompeExtended from "@/components/ListePompeExtended.vue";
 import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
 import CarteEnergieComponent from "@/components/CarteEnergieComponent.vue";
 import StocksComponent from "@/components/StocksComponent.vue";
+import ListePompeComponent from "@/components/ListePompeComponent.vue";
 
 const layouts = {
   default: [
-    { type: ListePompesComponent, width: 10, height: 4, index: 1 },
-    { type: CaisseComponent, width: 3, height: 1, index: 4 },
+    { type: CaisseComponent, width: 3, height: 4, index: 1 },
+    { type: ListePompeComponent, width: 3, height: 1, index: 4 },
     { type: ListeIncidentsComponent, width: 1, height: 3, index: 10 },
     { type: CarteEnergieComponent, width: 2, height: 2, index: 11 },
     { type: StocksComponent, width: 2, height: 1, index: 23 },
   ],
   expandedA: [
-    { type: GridItem, width: 6, height: 2, index: 1, content: 'A' },
-    { type: GridItem, width: 2, height: 2, index: 13, content: 'B' },
-    { type: GridItem, width: 1, height: 1, index: 17, content: 'C' },
-    { type: GridItem, width: 3, height: 1, index: 21, content: 'D' },
-    { type: GridItem, width: 1, height: 1, index: 23, content: 'E' },
-    { type: FormComponent, width: 3, height: 2, index: 25 },
+    { type: ListePompeExtended, width: 10, height: 23, index: 1 },
   ],
 };
 
@@ -58,13 +54,12 @@ const ouvrirGrandeCaisse = () => {
   currentLayout.value = layouts.expandedA;
 };
 
-const handleClick = (content: string) => {
-  if (content === 'A') {
-    currentLayout.value = layouts.expandedA;
-  } else {
-    currentLayout.value = layouts.default;
-  }
+const aggrandirPompe = () => {
+  console.log("Aggrandissement de la pompe...");
+  currentLayout.value = layouts.expandedA;
 };
+
+
 </script>
 
 <style scoped>

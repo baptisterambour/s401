@@ -1,17 +1,16 @@
 <template>
   <div class="pompes-view">
-    <h1>Gestion des pompes</h1>
-    <ListePompesComponent />
+    <ListePompeExtended />
   </div>
 </template>
 
 <script lang="ts">
 import { defineComponent } from 'vue';
-import ListePompesComponent from '@/components/ListePompesComponent.vue';
+import ListePompeExtended from '@/components/ListePompeExtended.vue';
 
 export default defineComponent({
   components: {
-    ListePompesComponent
+    ListePompeExtended: ListePompeExtended
   }
 });
 </script>

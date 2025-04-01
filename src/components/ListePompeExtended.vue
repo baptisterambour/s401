@@ -1,15 +1,15 @@
 <template>
   <div class="liste-pompes-container">
-    <div class="pompes-grid">
-      <PompeComponent 
-        v-for="pompe in pompes" 
-        :key="pompe.id" 
-        :pompeId="pompe.id"
-        :width="1"
-        :height="1"
-        :index="pompe.id"
-        @open-modal="openModal"
-      />
+    <div class="pompes-scroll-container">
+      <div class="pompes-row">
+        <PompeComponent 
+          v-for="pompe in pompes" 
+          :key="pompe.id" 
+          :pompeId="pompe.id"
+          :carburantsList="getCarburantsForPompe(pompe.id)"
+          @open-modal="openModal"
+        />
+      </div>
     </div>
     
     <!-- Modal de confirmation pour arrêter/rembourser -->
@@ -40,6 +40,8 @@ import PompeComponent from './PompeComponent.vue';
 // Définir l'interface pour les pompes
 interface Pompe {
   id: number;
+  type?: string;
+  carburants?: string[];
 }
 
 // Définir l'interface pour les données de la modal
@@ -69,21 +71,32 @@ export default defineComponent({
         const data = await response.json();
         pompes.value = data.map(pompe => ({
           id: pompe.id,
+          type: pompe.type,
+          carburants: pompe.carburants,
           // autres propriétés nécessaires
         }));
         */
         
         // Simulation de données pour l'affichage
         pompes.value = [
-          { id: 1 },
-          { id: 2 },
-          { id: 3 },
-          { id: 4 },
-          { id: 5 }
+          { id: 1, type: 'SP-94', carburants: ['SP-94', 'Ethaneaul', 'Kerozen'] },
+          { id: 2, type: 'ELECTRIK', carburants: [] },
+          { id: 3, type: 'SP-95', carburants: ['SP-95', 'SP-98', 'Diesel'] },
+          { id: 4, type: 'SP-94', carburants: ['SP-94', 'Ethaneaul', 'Kerozen'] },
+          { id: 5, type: 'ELECTRIK', carburants: [] },
+          { id: 6, type: 'SP-94', carburants: ['SP-94', 'Ethaneaul', 'Kerozen'] }, // Ajouté pour démo du scroll
+          { id: 7, type: 'SP-95', carburants: ['SP-95', 'SP-98', 'Diesel'] },      // Ajouté pour démo du scroll
+          { id: 8, type: 'ELECTRIK', carburants: [] }                              // Ajouté pour démo du scroll
         ];
       } catch (error) {
         console.error("Erreur lors de la récupération des pompes", error);
       }
+    };
+
+    // Fonction pour récupérer les carburants pour une pompe spécifique
+    const getCarburantsForPompe = (pompeId: number): string[] => {
+      const pompe = pompes.value.find(p => p.id === pompeId);
+      return pompe?.carburants || [];
     };
 
     const openModal = (pompeId: number, carburantRestant: string) => {
@@ -176,7 +189,8 @@ export default defineComponent({
       closeModal,
       rembourserEspece,
       rembourserCredit,
-      rembourserCB
+      rembourserCB,
+      getCarburantsForPompe
     };
   }
 });
@@ -188,12 +202,30 @@ export default defineComponent({
   padding: 20px;
 }
 
-.pompes-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
-  margin: 0 auto;
-  max-width: 1600px;
+.pompes-scroll-container {
+  width: 100%;
+  overflow-x: scroll;
+  border: 1px solid #454D5E;
+  border-radius: 12px;
+  background-color: #EDF0F7;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.pompes-row {
+  display: flex;
+  padding: 20px;
+  width: 100%;
+  min-width: 100%;
+}
+
+.pompes-row > * {
+  flex: 0 0 320px; /* Largeur fixe pour chaque pompe */
+  margin-right: 20px;
+  height: 600px; /* Hauteur fixe pour toutes les pompes */
+}
+
+.pompes-row > *:last-child {
+  margin-right: 0;
 }
 
 .modal-overlay {
