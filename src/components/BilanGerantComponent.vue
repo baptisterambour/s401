@@ -10,30 +10,24 @@
     </div>
   </GridItem>
 </template>
-<script lang="ts">
+
+<script setup lang="ts">
+import { ref } from 'vue';
 import GridItem from "@/components/GridItem.vue";
-import documentImg from "@/assets/document.png";
-export default {
-  name: "BilanGerantComponent",
-  components: {GridItem},
-  data() {
-    return {
-      bilans: [
-        {name: "Bilan n°X", img: documentImg},
-        {name: "Bilan n°X", img: documentImg},
-        {name: "Bilan n°X", img: documentImg},
-        {name: "Bilan n°X", img: documentImg},
-        {name: "Bilan n°X", img: documentImg},
-      ]
-    }
-  },
-  methods: {
-    getPic(index) {
-      return require(this.bilans[index].img);
-    }
-  }
+import documentImg from "../assets/document.png";
+
+interface Bilan {
+  name: string;
+  img: string;
 }
 
+const bilans = ref<Bilan[]>([
+  {name: "Bilan n°X", img: documentImg},
+  {name: "Bilan n°X", img: documentImg},
+  {name: "Bilan n°X", img: documentImg},
+  {name: "Bilan n°X", img: documentImg},
+  {name: "Bilan n°X", img: documentImg},
+]);
 </script>
 
 <style>

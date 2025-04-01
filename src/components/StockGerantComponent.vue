@@ -16,33 +16,36 @@
   </GridItem>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
 import GridItem from "@/components/GridItem.vue";
 import StockExtendedItemListContentComponent from "@/components/StockExtendedItemListContentComponent.vue";
 
-export default{
-  name:"StockGerantComponent",
-  components: {StockExtendedItemListContentComponent, GridItem},
-  data() {
-    return {
-      items: [],
-      loading: true,
-      error: null,
-    }
-  },
-  async mounted() {
-    try {
-      const response = await fetch("https://linserv-info-01/~pk203743/S401/fetchProduits.php");
-      this.items = await response.json();
-      console.log(this.items);
-    }catch(err) {
-      this.error = err.message;
-    } finally {
-      this.loading = false ;
-    }
-  }
+// Définition du type pour les items de stock
+interface StockItem {
+  id: number;
+  nomProduit: string;
+  qteEnStock: number;
+  // Ajoutez ici les autres propriétés de votre item si nécessaire
 }
 
+// Création des références réactives
+const items = ref<StockItem[]>([]);
+const loading = ref(true);
+const error = ref<string | null>(null);
+
+// Chargement des données au montage du composant
+onMounted(async () => {
+  try {
+    const response = await fetch("https://linserv-info-01/~pk203743/S401/fetchProduits.php");
+    items.value = await response.json();
+    console.log(items.value);
+  } catch(err) {
+    error.value = err instanceof Error ? err.message : 'Une erreur est survenue';
+  } finally {
+    loading.value = false;
+  }
+});
 </script>
 
 <style>
@@ -63,5 +66,4 @@ export default{
 #stock-extended-search-bar {
   width: 100%;
 }
-
 </style>
