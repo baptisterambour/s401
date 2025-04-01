@@ -5,24 +5,22 @@
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    item: Object
-  },
-  computed: {
-    stockColor() {
-      if(this.item.stock >= 10) return "green"; // a voir pour plutot utiliser un seuil defini
-      if(this.item.stock >= 5) return "yellow";
-      return "red";
-    }
-  },
-  methods: {
-    handleClick() {
-      this.$emit("select", this.item) // Envoie l'élément sélectionné à AComponent
-    }
-  }
-}
+<script setup lang="ts">
+import { computed,defineProps,defineEmits } from "vue";
+
+const props = defineProps<{ item: { nomProduit: string; qteEnStock: number } }>();
+const emit = defineEmits(["select"]);
+
+const stockColor = computed(() => {
+  if (props.item.qteEnStock >= 10) return "green";
+  if (props.item.qteEnStock >= 5) return "yellow";
+  return "red";
+});
+
+const handleClick = () => {
+  emit("select", props.item); // Envoie l’item cliqué au parent
+};
+
 </script>
 
 <style scoped>
