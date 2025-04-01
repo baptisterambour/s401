@@ -4,7 +4,7 @@
     <div id="comptabilite-gerant-content">
       <div id="comptabilite-gerant-chiffre">
         <div id="comptabilite-gerant-chiffre-affaire" class="comptabilite-gerant">
-          <p class="comptabilite-gerant-text-presentation">CHIFFRE D'AFFAIRE</p>
+          <p class="comptabilite-gerant-text-presentation">CHIFFRE D'AFFAIRES</p>
           <p class="comptabilite-gerant-montant">150 000 000€</p>
         </div>
         <div id="comptabilite-gerant-pertes">
@@ -16,8 +16,11 @@
           <p class="comptabilite-gerant-montant">3 000 000 000€</p>
         </div>
       </div>
-      <input type="text" placeholder="Search..." id="comptabilite-gerant-recherche" /> <!-- TODO Je sais pas à quoi ça sert-->
-      <input type="text" placeholder="amout..." />
+      <div id="comptabilite-gerant-ajout-perte-container">
+        <input type="text" placeholder="Search..." id="comptabilite-gerant-recherche" /> <!-- TODO Je sais pas à quoi ça sert-->
+        <input type="text" placeholder="amout..." id="comptabilite-gerant-montant-perte"/>
+        <button id="comptabilite-gerant-validation-button">Ajouter perte</button>
+      </div>
     </div>
   </GridItem>
 </template>
@@ -53,8 +56,20 @@ export default {
   gap: 10px;
 }
 
+/** TODO faire en sorte que ça ressemble à la maquette après **/
+#comptabilite-gerant-ajout-perte-container{
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  height: 50px;
+}
+
 .comptabilite-gerant-text-presentation{
   font-size: smaller;
   color: grey;
+}
+
+#comptabilite-gerant-montant-perte {
+
 }
 </style>
