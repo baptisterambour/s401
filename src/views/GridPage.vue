@@ -19,15 +19,15 @@ import { ref } from 'vue';
 import GridItem from "@/components/GridItem.vue";
 import FormComponent from "@/components/FormComponent.vue";
 import CaisseComponent from "@/components/CaisseComponent.vue";
-import ListePompeComponent from "@/components/ListePompeComponent.vue";
+import ListePompesComponent from "@/components/ListePompesComponent.vue";
 import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
 import CarteEnergieComponent from "@/components/CarteEnergieComponent.vue";
 import StocksComponent from "@/components/StocksComponent.vue";
 
 const layouts = {
   default: [
-    { type: CaisseComponent, width: 3, height: 4, index: 1 },
-    { type: ListePompeComponent, width: 3, height: 1, index: 4 },
+    { type: ListePompesComponent, width: 10, height: 4, index: 1 },
+    { type: CaisseComponent, width: 3, height: 1, index: 4 },
     { type: ListeIncidentsComponent, width: 1, height: 3, index: 10 },
     { type: CarteEnergieComponent, width: 2, height: 2, index: 11 },
     { type: StocksComponent, width: 2, height: 1, index: 23 },
