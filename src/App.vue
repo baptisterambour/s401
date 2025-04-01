@@ -39,13 +39,13 @@ export default {
 
 
 header {
-  background-color: #42b983;
+  background-color: var(--primary-color);
+  border-bottom: 1px solid var(--base-900);
   padding: 10px;
   text-align: center;
 }
 
 header a {
-  color: white;
   margin: 0 15px;
   text-decoration: none;
   font-weight: bold;
@@ -60,7 +60,7 @@ main {
 }
 
 /**Bouton ouverture de la station */
-/**pour gérer la disposition de la barre de navigation */
+/**pour gérer la disposition de la barre de navigation et sa couleur*/
 .navigation-bar {
   display: flex;
   justify-content:center;
@@ -92,4 +92,5 @@ span {
   border-radius: 50%;
   margin-right: 8px; 
 }
+
 </style>

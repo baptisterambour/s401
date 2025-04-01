@@ -1,24 +1,32 @@
 <template>
   <GridItem @click="afficheDetailsIncidents">
     <div class="liste-incident">
-      <label>Incidents</label>
+      <h2>Incidents</h2>
       <div class="incidents-list">
         <div
             v-for="(incident, index) in listeProduit"
             :key="index"
             class="incident"
+            v-show="incident.level < 3"
+            :style="{
+            backgroundColor: incident.resolu ? 'var(--accent-green-light)' : ''
+          }"
         >
-          <div class="incident-header">
+          <div class="incident-header"
+
+          >
             <div class="etat"
                  :style="{
-                backgroundColor: incident.resolu ? '#F1C21B' : '#DA1E28',
+                backgroundColor: incident.level === 3 ? 'var(--accent-red)' : incident.level === 2 ? 'var(--accent-orange)' : 'var(--accent-yellow)',
                 transform: 'rotate(45deg)'
               }"
             ></div>
             <span class="incident-name">{{ incident.nomIncident }}</span>
           </div>
 
-          <span class="incident-status">{{ incident.resolu ? 'Résolu' : 'Non résolu' }}</span>
+          <span class="incident-status" :style="{
+            color: incident.resolu ? 'var(--accent-green)' : ''
+          }">{{ incident.resolu ? 'Résolu' : 'Non résolu' }}</span>
         </div>
       </div>
     </div>
@@ -26,6 +34,9 @@
 </template>
 
 <script>
+
+// TODO: faire de 'incident' un component à part qui pourra être réutilisé dans les pompes (pour être ocnforme à la maquette)
+
 import GridItem from "@/components/GridItem.vue";
 
 export default {
@@ -33,12 +44,12 @@ export default {
   data() {
     return {
       listeProduit: [
-        { nomIncident: "Pompe 3", resolu: true },
-        { nomIncident: "Caisse 2", resolu: false },
-        { nomIncident: "Pompe 1", resolu: false },
-        { nomIncident: "Pompe 3", resolu: true },
-        { nomIncident: "Pompe 3", resolu: true },
-        { nomIncident: "Pompe 3", resolu: true },
+        { nomIncident: "Pompe 3", resolu: true, level: 1 },
+        { nomIncident: "Caisse 2", resolu: false, level: 2 },
+        { nomIncident: "Pompe 1", resolu: false, level: 3 },
+        { nomIncident: "Pompe 3", resolu: true, level: 1 },
+        { nomIncident: "Pompe 3", resolu: true, level: 3 },
+        { nomIncident: "Pompe 3", resolu: true, level: 1 },
       ]
     };
   },
@@ -55,6 +66,7 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 0 10px;
 }
 
 .liste-incident label {
@@ -76,12 +88,9 @@ export default {
   align-items: flex-start;
   gap: 5px;
   padding: 10px;
-  border: 2px solid #ddd;
+  border: 2px solid var(--base-400);
   border-radius: 8px;
-  background-color: white;
-  margin-top: 2px;
-  margin-left: 10px;
-  margin-right: 10px;
+  background-color: var(--primary-color);
 }
 
 .liste-incident .incident-header {
@@ -104,7 +113,7 @@ export default {
 
 .liste-incident .incident-status {
   font-size: 12px;
-  color: gray;
+  color: var(--base-800);
   margin-top: 5px;
 }
 </style>

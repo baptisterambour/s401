@@ -1,19 +1,20 @@
 <template>
-  <div class="container">
-    <main class="grid">
+  <div class="grid">
+
       <component
-        v-for="(item,index) in currentLayout"
-        :is="item.type"
-        :key="index"
-        v-bind="item"
-        @click="handleClick(item.content)"
+          v-for="(item, index) in currentLayout"
+          :is="item.type"
+          :key="index"
+          v-bind="item"
+          :listeProduit="listeProduit"
+      @retirer-produit="retirerProduit"
+      @valider-achat="ouvrirGrandeCaisse"
+      @click="handleClick(item.content)"
       />
-    </main>
   </div>
 </template>
 
 <script setup lang="ts">
-
 import { ref } from 'vue';
 import GridItem from "@/components/GridItem.vue";
 import FormComponent from "@/components/FormComponent.vue";
@@ -25,11 +26,11 @@ import StocksComponent from "@/components/StocksComponent.vue";
 
 const layouts = {
   default: [
-    { type: CaisseComponent, width: 3, height: 4, index: 1},
-    { type: ListePompeComponent, width: 3, height: 1, index: 4},
-    { type: ListeIncidentsComponent, width: 1, height: 3, index: 10},
-    { type: CarteEnergieComponent, width: 2, height: 2, index: 11},
-    { type: StocksComponent, width: 2, height: 1, index: 23},
+    { type: CaisseComponent, width: 3, height: 4, index: 1 },
+    { type: ListePompeComponent, width: 3, height: 1, index: 4 },
+    { type: ListeIncidentsComponent, width: 1, height: 3, index: 10 },
+    { type: CarteEnergieComponent, width: 2, height: 2, index: 11 },
+    { type: StocksComponent, width: 2, height: 1, index: 23 },
   ],
   expandedA: [
     { type: GridItem, width: 6, height: 2, index: 1, content: 'A' },
@@ -41,6 +42,22 @@ const layouts = {
   ],
 };
 
+const currentLayout = ref(layouts.default);
+const listeProduit = ref([
+  { nomProduit: "Produit 1", prix: 25.25 },
+  { nomProduit: "Produit 2", prix: 45.99 },
+  { nomProduit: "Produit 3", prix: 10.50 }
+]);
+
+const retirerProduit = (index: number) => {
+  listeProduit.value.splice(index, 1);
+};
+
+const ouvrirGrandeCaisse = () => {
+  console.log("Ouverture de la grande caisse...");
+  currentLayout.value = layouts.expandedA;
+};
+
 const handleClick = (content: string) => {
   if (content === 'A') {
     currentLayout.value = layouts.expandedA;
@@ -48,29 +65,16 @@ const handleClick = (content: string) => {
     currentLayout.value = layouts.default;
   }
 };
-
-const currentLayout = ref(layouts.default);
-
 </script>
 
 <style scoped>
-.container {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-}
-.header {
-  background: #333;
-  color: white;
-  text-align: center;
-  padding: 10px;
-}
 .grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(4, 1fr);
   gap: 10px;
-  padding: 20px;
+  padding: 0;
   flex-grow: 1;
+  height: calc(95vh - 20px);
 }
 </style>

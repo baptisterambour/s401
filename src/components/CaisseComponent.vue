@@ -5,19 +5,20 @@
         <div v-for="(produit, index) in listeProduit" :key="index" class="produit">
           <span class="nom">{{ produit.nomProduit }}</span>
           <span class="prix">{{ produit.prix.toFixed(2) }}€</span>
-          <button @click="retirerProduit(index)" class="retirer">Retirer</button>
+          <button @click="$emit('retirer-produit', index)" class="retirer">Retirer</button>
         </div>
       </div>
 
       <div class="search">
         <input type="search" placeholder="Search" class="search-bar"/>
       </div>
+
       <div class="total">
         <div class="totaux">
           <label>Prix total : {{ totalPrix.toFixed(2) }}€</label>
           <label>Eligible TR : {{ totalEligibleTR.toFixed(2) }}€</label>
         </div>
-        <button class="valider">Valider ></button>
+        <button @click="$emit('valider-achat')" class="valider">Valider ></button>
       </div>
     </div>
   </GridItem>
@@ -28,14 +29,8 @@ import GridItem from "@/components/GridItem.vue";
 
 export default {
   components: { GridItem },
-  data() {
-    return {
-      listeProduit: [
-        { nomProduit: "Produit 1", prix: 25.25 },
-        { nomProduit: "Produit 2", prix: 45.99 },
-        { nomProduit: "Produit 3", prix: 10.50 }
-      ]
-    };
+  props: {
+    listeProduit: Array
   },
   computed: {
     totalPrix() {
@@ -45,11 +40,6 @@ export default {
       return this.listeProduit
           .filter(produit => produit.prix < 20)
           .reduce((sum, produit) => sum + produit.prix, 0);
-    }
-  },
-  methods: {
-    retirerProduit(index) {
-      this.listeProduit.splice(index, 1);
     }
   }
 };
@@ -69,7 +59,7 @@ export default {
   flex-direction: column;
   gap: 10px;
   padding: 10px;
-  border: 1px solid black;
+  border: 1px solid var(--base-900);
   margin: 10px;
 }
 
@@ -78,7 +68,13 @@ export default {
   justify-content: space-between;
   align-items: center;
   padding: 10px;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--base-600);
+}
+
+.produit button {
+  background-color: var(--base-200);
+  color: var(--base-900);
+  border: 1px solid var(--base-900);
 }
 
 .caisse .nom {
@@ -105,10 +101,13 @@ export default {
   align-items: stretch;
   justify-content: space-between;
   padding: 10px;
-  border: 1px solid black;
-  background: white;
-  margin: 10px;
-  margin-top: 0px;
+  border: 1px solid var(--base-900);
+  background: var(--primary-color);
+  margin: 0 10px 10px;
+}
+
+.total button {
+  padding: 20px 30px;
 }
 
 .caisse .totaux {
@@ -117,22 +116,4 @@ export default {
   justify-content: center;
 }
 
-.caisse .valider {
-  flex-grow: 0;
-  width: auto;
-  max-width: 150px;
-  padding: 10px;
-  border: 1px solid black;
-  cursor: pointer;
-  font-weight: bold;
-  background: #2D3648;
-  color: white;
-}
-
-.caisse .retirer {
-  border: 1px solid black;
-  font-weight: bold;
-  border-radius: 0px;
-  background: #EDF0F7;
-}
 </style>
