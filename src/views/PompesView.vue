@@ -17,6 +17,10 @@ export default defineComponent({
 
 <style scoped>
 .pompes-view {
-  padding: 20px;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: hidden;
 }
 </style> 

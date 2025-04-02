@@ -70,7 +70,7 @@
         <div v-if="pompe.status === 'in-use' && pompe.details" class="pompe-details in-use">
           <div class="detail-item">
             <div>{{ pompe.selectedCarburant || pompe.type }} : {{ pompe.details.quantite }}L</div>
-            <div>Total : {{ pompe.details.montant }}</div>
+            <div>Total : {{ pompe.details.montant }}€</div>
           </div>
         </div>
         
@@ -102,12 +102,62 @@
         <button v-if="pompe.historique" class="btn btn-info" @click="toggleHistorique">Historique</button>
       </div>
     </div>
+
+    <!-- Ajoutez ceci dans la section template de PompeComponent.vue, juste avant la balise de fermeture </div> finale -->
+    <div v-if="showStopConfirmation" class="confirmation-modal">
+      <div class="confirmation-content">
+        <h2>Êtes-vous sûr ?</h2>
+        <p>La pompe était encore en utilisation. Il reste {{ remainingAmount }}€ de carburant utilisable.</p>
+        <p>Voulez-vous annuler l'arrêt, ou arrêter la pompe et rendre la monnaie ?</p>
+        
+        <div class="confirmation-buttons">
+          <button class="btn btn-secondary" @click="cancelStop">Annuler</button>
+          <button class="btn btn-primary" @click="processRefund('Crédit Énergie')">Rembourser en crédit énergie</button>
+        </div>
+        <div class="confirmation-buttons">
+          <button class="btn btn-primary" @click="processRefund('Espèce')">Rembourser en espèce</button>
+          <button class="btn btn-primary" @click="processRefund('Carte Bancaire')">Rembourser en CB</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ajoutez ce formulaire modal pour la création d'incident -->
+    <div v-if="showIncidentModal" class="incident-modal">
+      <div class="incident-modal-content">
+        <h2>Créer un incident</h2>
+        <form @submit.prevent="submitIncident">
+          <div class="form-group">
+            <label for="incident-description">Description:</label>
+            <textarea 
+              id="incident-description" 
+              v-model="incidentDescription" 
+              required
+              placeholder="Décrivez le problème rencontré..."
+              rows="4"
+            ></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="incident-niveau">Niveau de gravité:</label>
+            <select id="incident-niveau" v-model="incidentNiveau" required>
+              <option value="1">1 - Mineur</option>
+              <option value="2">2 - Modéré</option>
+              <option value="3">3 - Majeur</option>
+            </select>
+          </div>
+          
+          <div class="modal-buttons">
+            <button type="button" class="btn btn-secondary" @click="cancelIncident">Annuler</button>
+            <button type="submit" class="btn btn-danger">Créer l'incident</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, onMounted } from 'vue';
-import { PropType } from 'vue';
+import { defineComponent, ref, onMounted, PropType } from 'vue';
 
 // Définir les interfaces pour les types de données
 interface Transaction {
@@ -121,6 +171,7 @@ interface Transaction {
 interface Incident {
   numero: number;
   details: string;
+  niveau?: number;
 }
 
 interface PompeActions {
@@ -133,8 +184,8 @@ interface PompeActions {
 interface PompeDetails {
   sp95?: string;
   total?: string;
-  quantite?: string;
-  montant?: string;
+  quantite: string;
+  montant: string;
 }
 
 interface Pompe {
@@ -149,7 +200,8 @@ interface Pompe {
   actions: PompeActions | null;
 }
 
-export default defineComponent({
+// Création du composant avec un nom explicite
+const PompeComponent = defineComponent({
   name: 'PompeComponent',
   props: {
     pompeId: {
@@ -158,31 +210,25 @@ export default defineComponent({
     },
     carburantsList: {
       type: Array as PropType<string[]>,
-      required: true,
+      required: false,
       default: () => []
     }
   },
   setup(props) {
     const pompe = ref<Pompe>({
       numero: props.pompeId,
-      type: 'SP-94',
+      type: 'Standard',
       status: 'active', // active, inactive, error, in-use, waiting-payment
       carburants: props.carburantsList,
       selectedCarburant: props.carburantsList.length > 0 ? props.carburantsList[0] : '',
       details: null,
-      historique: [
-        { type: 'SP-95', quantite: '34', total: '78.62', heure: '08:35' },
-        { type: 'SP-95', quantite: '34', total: '78.62', heure: '08:35' },
-        { type: 'SP-95', quantite: '34', total: '78.62', heure: '08:35' },
-        { type: 'SP-95', quantite: '34', total: '78.62', heure: '08:35' },
-        { type: 'SP-95', quantite: '34', total: '78.62', heure: '08:35' }
-      ],
+      historique: null,
       incident: null,
       actions: {
         creer: true,
         arreter: false,
         payer: false,
-        historique: true
+        historique: false
       }
     });
     
@@ -190,285 +236,465 @@ export default defineComponent({
     const quantiteInput = ref('');
     const sortField = ref('');
     const sortOrder = ref('asc');
+    
+    // Variables pour le modal d'incident
+    const showIncidentModal = ref(false);
+    const incidentDescription = ref('');
+    const incidentNiveau = ref('1');
+
+    // Variables pour le popup de confirmation
+    const showStopConfirmation = ref(false);
+    const remainingAmount = ref('');
+
+    // Récupérer les prix des carburants
+    const carburantsPrix = ref<Record<string, number>>({});
+
+    // Clé pour identifier les données dans localStorage
+    const getPompeStorageKey = (pompeId: number) => `pompe_state_${pompeId}`;
+
+    // Fonction pour sauvegarder l'état de la pompe
+    const savePompeState = () => {
+      const stateToSave = {
+        status: pompe.value.status,
+        selectedCarburant: pompe.value.selectedCarburant,
+        details: pompe.value.details,
+        lastUpdated: new Date().toISOString()
+      };
+      
+      localStorage.setItem(getPompeStorageKey(props.pompeId), JSON.stringify(stateToSave));
+      console.log(`État de la pompe ${props.pompeId} sauvegardé:`, stateToSave);
+    };
+
+    // Fonction pour charger l'état de la pompe depuis localStorage
+    const loadPompeState = () => {
+      try {
+        const savedState = localStorage.getItem(getPompeStorageKey(props.pompeId));
+        if (savedState) {
+          const state = JSON.parse(savedState);
+          console.log(`État chargé pour la pompe ${props.pompeId}:`, state);
+          
+          // Vérifier si l'état sauvegardé est récent (moins de 24h)
+          const lastUpdated = new Date(state.lastUpdated);
+          const now = new Date();
+          const hoursDiff = (now.getTime() - lastUpdated.getTime()) / (1000 * 60 * 60);
+          
+          if (hoursDiff < 24) {
+            // Ne restaurer que si le statut est 'in-use' ou 'waiting-payment'
+            if (state.status === 'in-use' || state.status === 'waiting-payment') {
+              pompe.value.status = state.status;
+              pompe.value.selectedCarburant = state.selectedCarburant;
+              pompe.value.details = state.details;
+              
+              // Mettre à jour les actions disponibles
+              if (pompe.value.actions) {
+                pompe.value.actions.arreter = state.status === 'in-use';
+                pompe.value.actions.payer = state.status === 'waiting-payment';
+              }
+              
+              console.log(`État de la pompe ${props.pompeId} restauré depuis localStorage`);
+              return true;
+            }
+          } else {
+            // Supprimer les données trop anciennes
+            localStorage.removeItem(getPompeStorageKey(props.pompeId));
+          }
+        }
+      } catch (error) {
+        console.error(`Erreur lors du chargement de l'état de la pompe ${props.pompeId}:`, error);
+      }
+      return false;
+    };
+
+    // Fonction pour supprimer l'état sauvegardé
+    const clearPompeState = () => {
+      localStorage.removeItem(getPompeStorageKey(props.pompeId));
+      console.log(`État de la pompe ${props.pompeId} supprimé`);
+    };
 
     // Fonction pour récupérer les données de la pompe depuis la BD
     const fetchPompeData = async () => {
       try {
-        // Code commenté pour la future implémentation avec la BD
-        /*
-        const response = await fetch(`https://linserv-info-01/~pk203743/S401/fetchPompe.php?id=${props.pompeId}`);
-        const data = await response.json();
+        console.log(`Récupération des données pour la pompe ${props.pompeId}...`);
+        const response = await fetch(`https://linserv-info-01/~lm308981/S401/fetchPompe.php?id=${props.pompeId}`);
+        console.log('Réponse reçue de l\'API');
         
-        if (data) {
+        const data = await response.json();
+        console.log(`Données pour pompe ${props.pompeId}:`, data);
+        
+        if (data && !data.error) {
           pompe.value = {
             numero: data.numero,
             type: data.type,
             status: data.status,
             carburants: data.carburants,
-            selectedCarburant: data.carburants.length > 0 ? data.carburants[0] : '',
+            selectedCarburant: data.selectedCarburant,
             details: data.details,
             historique: data.historique,
             incident: data.incident,
             actions: data.actions
           };
-        }
-        */
-        
-        // Simulation de différentes configurations de pompes pour l'affichage
-        if (props.pompeId === 1) {
-          // Pompe active avec historique
-          pompe.value.status = 'active';
-          pompe.value.type = 'SP-94';
-          if (pompe.value.carburants.length === 0) {
-            pompe.value.carburants = ['SP-94', 'Ethaneaul', 'Kerozen'];
-            pompe.value.selectedCarburant = 'SP-94';
-          }
-        } else if (props.pompeId === 2) {
-          // Pompe électrique inactive avec historique
-          pompe.value.status = 'inactive';
-          pompe.value.type = 'ELECTRIK';
-          pompe.value.carburants = [];
-          pompe.value.selectedCarburant = '';
-          pompe.value.historique = [
-            { type: 'ELECTRIK', quantite: '45', total: '25.50', heure: '14:22' },
-            { type: 'ELECTRIK', quantite: '32', total: '18.20', heure: '10:15' },
-            { type: 'ELECTRIK', quantite: '60', total: '32.80', heure: '08:45' }
-          ];
-          pompe.value.actions = {
-            creer: false,
-            arreter: false,
-            payer: false,
-            historique: true
-          };
-        } else if (props.pompeId === 3) {
-          // Pompe en cours d'utilisation avec détails SP95
-          pompe.value.status = 'in-use';
-          pompe.value.type = 'SP 95';
-          if (pompe.value.carburants.length === 0) {
-            pompe.value.carburants = ['SP-95', 'SP-98', 'Diesel'];
-            pompe.value.selectedCarburant = 'SP-95';
-          }
-          pompe.value.details = {
-            quantite: '72',
-            montant: '112.36€'
-          };
-          pompe.value.actions = {
-            creer: true,
-            arreter: true,
-            payer: false,
-            historique: true
-          };
-        } else if (props.pompeId === 4) {
-          // Pompe avec détails quantité et montant en attente de paiement
-          pompe.value.status = 'waiting-payment';
-          pompe.value.type = 'SP-94';
-          if (pompe.value.carburants.length === 0) {
-            pompe.value.carburants = ['SP-94', 'Ethaneaul', 'Kerozen'];
-            pompe.value.selectedCarburant = 'SP-94';
-          }
-          pompe.value.details = {
-            quantite: '34',
-            montant: '112.36€'
-          };
-          pompe.value.actions = {
-            creer: true,
-            arreter: false,
-            payer: true,
-            historique: true
-          };
-        } else if (props.pompeId === 5) {
-          // Pompe avec incident mais avec historique
-          pompe.value.status = 'error';
-          pompe.value.type = 'ELECTRIK';
-          pompe.value.carburants = [];
-          pompe.value.selectedCarburant = '';
-          pompe.value.historique = [
-            { type: 'ELECTRIK', quantite: '38', total: '21.50', heure: '11:42' },
-            { type: 'ELECTRIK', quantite: '27', total: '15.30', heure: '09:15' }
-          ];
-          pompe.value.incident = {
-            numero: 12,
-            details: 'Non-résolue'
-          };
-          pompe.value.actions = {
-            creer: false,
-            arreter: false,
-            payer: false,
-            historique: true
-          };
+          console.log(`Pompe ${props.pompeId} mise à jour avec les données de la BD`);
+        } else {
+          console.error(`Erreur lors de la récupération des données de la pompe ${props.pompeId}:`, data.error);
         }
       } catch (error) {
-        console.error("Erreur lors de la récupération des données de la pompe", error);
-      }
-    };
-
-    const getStatusClass = (status: string) => {
-      switch (status) {
-        case 'active':
-          return 'status-active';
-        case 'inactive':
-          return 'status-inactive';
-        case 'error':
-          return 'status-error';
-        case 'in-use':
-          return 'status-in-use';
-        case 'waiting-payment':
-          return 'status-waiting-payment';
-        default:
-          return '';
+        console.error(`Erreur lors de la récupération des données de la pompe ${props.pompeId}:`, error);
       }
     };
     
+    // Fonction pour obtenir la classe CSS basée sur le statut de la pompe
+    const getStatusClass = (status: string) => {
+      switch (status) {
+        case 'active': return 'status-active';
+        case 'inactive': return 'status-inactive';
+        case 'error': return 'status-error';
+        case 'in-use': return 'status-in-use';
+        case 'waiting-payment': return 'status-waiting-payment';
+        default: return '';
+      }
+    };
+    
+    // Fonction pour sélectionner un carburant
     const selectCarburant = (index: number) => {
-      if (index >= 0 && index < pompe.value.carburants.length) {
+      if (pompe.value.carburants[index]) {
+        console.log(`Sélection du carburant: ${pompe.value.carburants[index]}`);
         pompe.value.selectedCarburant = pompe.value.carburants[index];
       }
     };
     
-    const toggleHistorique = () => {
-      showHistorique.value = !showHistorique.value;
-    };
-    
+    // Fonction pour démarrer l'utilisation d'une pompe
     const demarrerUtilisation = () => {
-      const quantite = quantiteInput.value;
-      if (quantite && !isNaN(Number(quantite)) && Number(quantite) > 0) {
-        // Calculer un prix estimatif basé sur la quantité (ici à 1.65€ le litre)
-        const prixUnitaire = 1.65;
-        const total = (Number(quantite) * prixUnitaire).toFixed(2) + '€';
-        
-        // Mettre à jour les détails de la pompe
-        pompe.value.status = 'in-use';
-        pompe.value.details = {
-          quantite: quantite,
-          montant: total
-        };
-        
-        // Mettre à jour les actions disponibles
-        pompe.value.actions = {
-          creer: true,
-          arreter: true,
-          payer: false,
-          historique: true
-        };
-        
-        quantiteInput.value = '';
-      }
-    };
-    
-    const arreterPompe = () => {
-      if (pompe.value.status === 'in-use' && pompe.value.details) {
-        // Passer la pompe en attente de paiement
-        pompe.value.status = 'waiting-payment';
-        
-        // Mettre à jour les actions disponibles
-        pompe.value.actions = {
-          creer: true,
-          arreter: false,
-          payer: true,
-          historique: true
-        };
-        
-        console.log('Arrêt de la pompe', props.pompeId);
-      }
-    };
-    
-    const sortHistorique = (field: keyof Transaction) => {
-      // Si on clique sur le même champ, on inverse l'ordre
-      if (sortField.value === field) {
-        sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc';
-      } else {
-        sortField.value = field;
-        sortOrder.value = 'asc';
+      if (!quantiteInput.value || parseFloat(quantiteInput.value) <= 0) {
+        alert("Veuillez entrer une quantité valide");
+        return;
       }
       
-      // Trier l'historique selon le champ et l'ordre choisis
-      if (pompe.value.historique) {
-        pompe.value.historique.sort((a: Transaction, b: Transaction) => {
-          let comparison = 0;
-          
-          // Pour les quantités et totaux, convertir en nombres
-          if (field === 'quantite' || field === 'total') {
-            const valA = parseFloat(a[field].toString().replace(/[^\d.-]/g, ''));
-            const valB = parseFloat(b[field].toString().replace(/[^\d.-]/g, ''));
-            comparison = valA - valB;
-          } else if (field === 'type' || field === 'heure') {
-            // Pour les textes obligatoires, comparer alphabétiquement
-            comparison = a[field].localeCompare(b[field]);
-          } else if (field === 'typePaiement' && a[field] && b[field]) {
-            // Pour typePaiement qui est optionnel, vérifier qu'il existe
-            comparison = a[field].localeCompare(b[field]);
-          }
-          
-          // Inverser l'ordre si nécessaire
-          return sortOrder.value === 'asc' ? comparison : -comparison;
-        });
+      console.log(`Démarrage de l'utilisation de la pompe ${props.pompeId} avec ${quantiteInput.value}L de ${pompe.value.selectedCarburant}`);
+      
+      // Calculer le prix en fonction du carburant et de la quantité
+      const quantite = parseFloat(quantiteInput.value);
+      const prixTotal = calculerPrix(quantite, pompe.value.selectedCarburant);
+      
+      // Mise à jour de l'état de la pompe
+      pompe.value.status = 'in-use';
+      pompe.value.details = {
+        quantite: quantiteInput.value,
+        montant: prixTotal.toFixed(2)
+      };
+      
+      // Mise à jour des actions possibles
+      if (pompe.value.actions) {
+        pompe.value.actions.arreter = true;
+        pompe.value.actions.payer = false;
       }
+      
+      // Ajouter l'utilisation à l'historique
+      const now = new Date();
+      const heure = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+      
+      if (!pompe.value.historique) {
+        pompe.value.historique = [];
+      }
+      
+      pompe.value.historique.unshift({
+        type: pompe.value.selectedCarburant,
+        quantite: (pompe.value.details as unknown as PompeDetails)?.quantite || '0',
+        total: (pompe.value.details as unknown as PompeDetails)?.montant?.replace('€', '') || '0',
+        heure: heure,
+        typePaiement: 'Carte'
+      });
+      
+      // Réinitialiser l'entrée
+      quantiteInput.value = '';
+      
+      // Après avoir mis à jour l'état
+      savePompeState();
     };
-
-    const payerCarburant = () => {
-      // Une fois le paiement effectué, remettre la pompe en mode actif
-      if (pompe.value.status === 'waiting-payment') {
-        // Déterminer aléatoirement le type de paiement
-        const typesPaiement = ['Carte', 'Espèces', 'Chèque', 'Mobile'];
-        const typePaiement = typesPaiement[Math.floor(Math.random() * typesPaiement.length)];
+    
+    // Fonction pour calculer le montant restant
+    // const calculateRemainingAmount = () => {
+    //   // ...code existant...
+    // };
+    
+    // Fonction pour arrêter une pompe en cours d'utilisation
+    const arreterPompe = () => {
+      if (pompe.value.status === 'in-use' && pompe.value.details) {
+        console.log(`Arrêt simple de la pompe ${props.pompeId}`);
         
-        // Enregistrer la transaction dans l'historique
-        const transaction = {
-          type: pompe.value.selectedCarburant,
-          quantite: pompe.value.details?.quantite || '0',
-          total: pompe.value.details?.montant || '0€',
-          heure: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
-          typePaiement: typePaiement
-        };
-        
-        // Ajouter la transaction à l'historique
-        if (!pompe.value.historique) {
-          pompe.value.historique = [];
-        }
-        pompe.value.historique.unshift(transaction);
-        
-        // Remettre la pompe en mode actif
+        // Mettre à jour l'état local
         pompe.value.status = 'active';
         pompe.value.details = null;
         
-        // Mettre à jour les actions disponibles
-        pompe.value.actions = {
-          creer: true,
-          arreter: false,
-          payer: false,
-          historique: true
-        };
+        // Réinitialiser toutes les actions
+        if (pompe.value.actions) {
+          pompe.value.actions.arreter = false;
+          pompe.value.actions.payer = false;
+          pompe.value.actions.creer = true;
+        }
         
-        console.log('Paiement effectué pour la pompe', props.pompeId);
+        // Sauvegarder l'état dans localStorage
+        savePompeState();
+        
+        // Mettre à jour l'état dans la base de données
+        updatePompeStateInDB('active');
+      }
+    };
+    
+    // Nouvelle fonction pour mettre à jour l'état de la pompe dans la BD
+    const updatePompeStateInDB = (state) => {
+      fetch(`https://linserv-info-01/~lm308981/S401/updatePompeState.php?pompeId=${props.pompeId}&state=${state}`, {
+        method: 'GET'
+      })
+      .then(response => response.json())
+      .then(data => {
+        console.log(`État de la pompe ${props.pompeId} mis à jour dans la BD:`, data);
+      })
+      .catch(error => {
+        console.error(`Erreur lors de la mise à jour de l'état de la pompe ${props.pompeId}:`, error);
+      });
+    };
+    
+    // Fonction pour payer le carburant
+    const payerCarburant = () => {
+      if (pompe.value.status !== 'waiting-payment' || !pompe.value.details) return;
+      
+      console.log(`Paiement pour la pompe ${props.pompeId}: ${pompe.value.details.montant}`);
+      
+      // Réinitialiser l'état de la pompe
+      pompe.value.status = 'active';
+      pompe.value.details = null;
+      
+      // Mettre à jour les actions disponibles
+      if (pompe.value.actions) {
+        pompe.value.actions.payer = false;
+        pompe.value.actions.arreter = false;
+      }
+      
+      alert("Paiement effectué avec succès !");
+      
+      // Une fois le paiement effectué, supprimer l'état sauvegardé
+      clearPompeState();
+    };
+    
+    // Fonction pour rembourser la pompe
+    const rembourserPompe = async (methode: string) => {
+      if (!pompe.value.details) return;
+      
+      try {
+        console.log(`Remboursement de la pompe ${props.pompeId} par ${methode}`);
+        
+        // Récupérer l'ID de l'employé connecté
+        let userData = null;
+        try {
+          const userDataStr = localStorage.getItem('user');
+          if (userDataStr) {
+            userData = JSON.parse(userDataStr);
+            console.log('Données utilisateur récupérées:', userData);
+          }
+        } catch (e) {
+          console.error("Erreur lors de la récupération des données utilisateur:", e);
+        }
+        
+        const idEmploye = userData?.idEmploye || 1; // Utiliser 1 par défaut si aucun employé n'est connecté
+        const montant = parseFloat((pompe.value.details as unknown as PompeDetails).montant.replace('€', ''));
+        
+        // Appel à l'API pour effectuer le remboursement
+        const response = await fetch('https://linserv-info-01/~lm308981/S401/rembourserPompe.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            pompeId: props.pompeId,
+            methode: methode,
+            montant: montant,
+            idEmploye: idEmploye
+          }),
+        });
+        
+        const data = await response.json();
+        console.log('Réponse du remboursement:', data);
+        
+        if (data.success) {
+          // Réinitialiser l'état de la pompe
+          pompe.value.status = 'active';
+          pompe.value.details = null;
+          
+          // Mettre à jour les actions disponibles
+          if (pompe.value.actions) {
+            pompe.value.actions.payer = false;
+            pompe.value.actions.arreter = false;
+          }
+          
+          alert(`Remboursement effectué avec succès par ${methode} !`);
+          
+          // Rafraîchir les données de la pompe
+          fetchPompeData();
+        } else {
+          alert(`Erreur lors du remboursement: ${data.error}`);
+        }
+      } catch (error) {
+        console.error("Erreur lors du remboursement:", error);
+        alert("Erreur lors du remboursement. Veuillez réessayer.");
+      }
+    };
+    
+    // Fonction pour ouvrir le modal de création d'incident
+    const openIncidentModal = () => {
+      showIncidentModal.value = true;
+    };
+    
+    // Fonction pour fermer le modal de création d'incident
+    const cancelIncident = () => {
+      showIncidentModal.value = false;
+      incidentDescription.value = '';
+      incidentNiveau.value = '1';
+    };
+    
+    // Fonction pour créer un incident
+    const creerIncident = () => {
+      showIncidentModal.value = true;
+    };
+    
+    // Fonction pour basculer l'affichage de l'historique
+    const toggleHistorique = () => {
+      console.log(`Toggle historique pour la pompe ${props.pompeId}: ${!showHistorique.value}`);
+      showHistorique.value = !showHistorique.value;
+    };
+    
+    // Fonction pour trier l'historique des transactions
+    const sortHistorique = (field: string) => {
+      if (pompe.value.historique) {
+        console.log(`Tri de l'historique par ${field}`);
+        if (sortField.value === field) {
+          // Inverser l'ordre de tri
+          sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc';
+        } else {
+          // Nouveau champ de tri
+          sortField.value = field;
+          sortOrder.value = 'asc';
+        }
+        
+        pompe.value.historique.sort((a: any, b: any) => {
+          let valueA = a[field];
+          let valueB = b[field];
+          
+          // Convertir en nombre si nécessaire
+          if (field === 'quantite' || field === 'total') {
+            valueA = parseFloat(valueA);
+            valueB = parseFloat(valueB);
+          }
+          
+          if (valueA < valueB) {
+            return sortOrder.value === 'asc' ? -1 : 1;
+          }
+          if (valueA > valueB) {
+            return sortOrder.value === 'asc' ? 1 : -1;
+          }
+          return 0;
+        });
+      }
+    };
+    
+    // Fonction pour annuler l'arrêt de la pompe
+    const cancelStop = () => {
+      showStopConfirmation.value = false;
+    };
+
+    // Fonction pour traiter le remboursement
+    const processRefund = async (methode: string) => {
+      await rembourserPompe(methode);
+      showStopConfirmation.value = false;
+    };
+    
+    // Récupérer les prix des carburants depuis la BD
+    const fetchCarburantsPrix = async () => {
+      try {
+        const response = await fetch(`https://linserv-info-01/~lm308981/S401/fetchCarburantsPrix.php`);
+        const data = await response.json();
+        
+        if (Array.isArray(data)) {
+          const prixMap: Record<string, number> = {};
+          data.forEach(item => {
+            prixMap[item.nomProduit] = parseFloat(item.prix);
+          });
+          carburantsPrix.value = prixMap;
+          console.log('Prix des carburants récupérés:', carburantsPrix.value);
+        }
+      } catch (error) {
+        console.error('Erreur lors de la récupération des prix:', error);
       }
     };
 
-    const creerIncident = () => {
-      // Générer un numéro d'incident aléatoire
-      const numeroIncident = Math.floor(Math.random() * 100) + 1;
+    // Calculer le prix dynamiquement en fonction de la quantité et du carburant sélectionné
+    const calculerPrix = (quantite: number, carburant: string): number => {
+      const prixUnitaire = carburantsPrix.value[carburant] || 0;
+      return prixUnitaire * quantite;
+    };
+
+    // Ajouter cette fonction pour soumettre un incident
+    const submitIncident = async () => {
+      if (!incidentDescription.value.trim()) {
+        alert("Veuillez entrer une description pour l'incident.");
+        return;
+      }
       
-      // Créer l'incident
-      pompe.value.incident = {
-        numero: numeroIncident,
-        details: 'Non-résolue'
+      // Préparation des données
+      const incidentData = {
+        pompeId: props.pompeId,
+        description: incidentDescription.value,
+        niveau: parseInt(incidentNiveau.value)
       };
       
-      // Passer la pompe en mode erreur, quel que soit son état actuel
-      pompe.value.status = 'error';
+      console.log('Données à envoyer:', incidentData);
       
-      // Mettre à jour les actions disponibles
-      pompe.value.actions = {
-        creer: false,
-        arreter: false,
-        payer: false,
-        historique: true
-      };
-      
-      console.log('Création d\'incident pour la pompe', props.pompeId);
+      try {
+        // Requête POST avec les bons en-têtes
+        const response = await fetch('https://linserv-info-01/~lm308981/S401/creerIncident.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(incidentData)
+        });
+        
+        if (!response.ok) {
+          console.error('Erreur HTTP:', response.status, response.statusText);
+          alert(`Erreur HTTP: ${response.status}`);
+          return;
+        }
+        
+        const data = await response.json();
+        console.log('Réponse serveur:', data);
+        
+        if (data.success) {
+          alert("Incident créé avec succès!");
+          cancelIncident();
+          fetchPompeData();
+        } else {
+          alert(`Erreur: ${data.error || 'Erreur inconnue'}`);
+        }
+      } catch (error) {
+        console.error('Erreur lors de la création de l\'incident:', error);
+        alert("Une erreur s'est produite lors de la création de l'incident.");
+      }
     };
 
     onMounted(() => {
-      fetchPompeData();
+      console.log(`Composant pompe ${props.pompeId} monté, vérification de l'état sauvegardé...`);
+      
+      // Essayer de charger l'état depuis localStorage
+      const stateLoaded = loadPompeState();
+      
+      // Si aucun état n'a été chargé, récupérer les données depuis la BD
+      if (!stateLoaded) {
+        console.log(`Aucun état sauvegardé trouvé pour la pompe ${props.pompeId}, récupération depuis la BD...`);
+        fetchPompeData();
+      }
+      
+      // Récupérer les prix des carburants
+      fetchCarburantsPrix();
     });
 
     return {
@@ -477,17 +703,31 @@ export default defineComponent({
       quantiteInput,
       getStatusClass,
       selectCarburant,
-      toggleHistorique,
       demarrerUtilisation,
-      creerIncident,
       arreterPompe,
       payerCarburant,
+      toggleHistorique,
       sortHistorique,
-      sortField,
-      sortOrder
+      showIncidentModal,
+      incidentDescription,
+      incidentNiveau,
+      openIncidentModal,
+      cancelIncident,
+      creerIncident,
+      rembourserPompe,
+      showStopConfirmation,
+      remainingAmount,
+      cancelStop,
+      processRefund,
+      submitIncident
     };
   }
 });
+
+// Export nommé du composant
+export { PompeComponent };
+// Export par défaut pour compatibilité avec le code existant
+export default PompeComponent;
 </script>
 
 <style scoped>
@@ -756,5 +996,103 @@ export default defineComponent({
 .retour-button {
   margin-top: 10px;
   margin-bottom: 10px;
+}
+
+.confirmation-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+}
+
+.confirmation-content {
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.confirmation-content h2 {
+  margin-top: 0;
+  color: #2c3e50;
+}
+
+.confirmation-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+.confirmation-buttons button {
+  flex-grow: 1;
+  margin: 0 5px;
+  padding: 8px 15px;
+}
+
+.btn-primary {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+}
+
+.btn-secondary {
+  background-color: #7f8c8d;
+  color: white;
+  border: none;
+}
+
+/* Styles pour le modal de création d'incident */
+.incident-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+}
+
+.incident-modal-content {
+  background-color: white;
+  padding: 20px;
+  border-radius: 8px;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.form-group textarea, .form-group select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
 }
 </style> 

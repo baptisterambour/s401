@@ -1,5 +1,5 @@
 <template>
-  <div class="liste-pompes-container">
+  <div class="liste-pompes-container" ref="pompeContainer">
     <div class="pompes-scroll-container">
       <div class="pompes-row">
         <PompeComponent 
@@ -16,11 +16,11 @@
     <div v-if="showModal" class="modal-overlay">
       <div class="modal-content">
         <div class="modal-header">
-          <h3>Êtes-vous sûr ?</h3>
+          <h3>Remboursement nécessaire</h3>
         </div>
         <div class="modal-body">
           <p>La pompe était encore en utilisation. Il reste {{ modalData.carburantRestant }} de carburant utilisable.</p>
-          <p>Voulez-vous annuler l'arrêt, ou arrêter la pompe et rendre la monnaie ?</p>
+          <p>Choisissez la méthode de remboursement :</p>
         </div>
         <div class="modal-footer">
           <button class="btn btn-secondary" @click="closeModal">Annuler</button>
@@ -33,8 +33,8 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent, ref, onMounted } from 'vue';
+<script setup lang="ts">
+import { ref, onMounted, onUnmounted } from 'vue';
 import PompeComponent from './PompeComponent.vue';
 
 // Définir l'interface pour les pompes
@@ -42,169 +42,315 @@ interface Pompe {
   id: number;
   type?: string;
   carburants?: string[];
+  status: string;
+  details: any;
+  actions?: {
+    payer: boolean;
+    arreter: boolean;
+  };
 }
 
 // Définir l'interface pour les données de la modal
 interface ModalData {
   pompeId: number | null;
   carburantRestant: string;
+  idCarburant: number | null;
 }
 
-export default defineComponent({
-  components: {
-    PompeComponent
-  },
-  setup() {
-    const pompes = ref<Pompe[]>([]);
-    const showModal = ref(false);
-    const modalData = ref<ModalData>({
-      pompeId: null,
-      carburantRestant: '12.36€'
-    });
+// eslint-disable-next-line no-undef
+const emit = defineEmits(['retour']);
 
-    // Fonction pour récupérer la liste des pompes depuis la BD
-    const fetchPompes = async () => {
-      try {
-        // Code commenté pour la future implémentation avec la BD
-        /*
-        const response = await fetch('https://linserv-info-01/~pk203743/S401/fetchPompes.php');
-        const data = await response.json();
-        pompes.value = data.map(pompe => ({
-          id: pompe.id,
-          type: pompe.type,
-          carburants: pompe.carburants,
-          // autres propriétés nécessaires
-        }));
-        */
-        
-        // Simulation de données pour l'affichage
-        pompes.value = [
-          { id: 1, type: 'SP-94', carburants: ['SP-94', 'Ethaneaul', 'Kerozen'] },
-          { id: 2, type: 'ELECTRIK', carburants: [] },
-          { id: 3, type: 'SP-95', carburants: ['SP-95', 'SP-98', 'Diesel'] },
-          { id: 4, type: 'SP-94', carburants: ['SP-94', 'Ethaneaul', 'Kerozen'] },
-          { id: 5, type: 'ELECTRIK', carburants: [] },
-          { id: 6, type: 'SP-94', carburants: ['SP-94', 'Ethaneaul', 'Kerozen'] }, // Ajouté pour démo du scroll
-          { id: 7, type: 'SP-95', carburants: ['SP-95', 'SP-98', 'Diesel'] },      // Ajouté pour démo du scroll
-          { id: 8, type: 'ELECTRIK', carburants: [] }                              // Ajouté pour démo du scroll
-        ];
-      } catch (error) {
-        console.error("Erreur lors de la récupération des pompes", error);
-      }
-    };
+// Variables réactives
+const pompes = ref<Pompe[]>([]);
+const showModal = ref(false);
+const modalData = ref<ModalData>({
+  pompeId: null,
+  carburantRestant: '0',
+  idCarburant: null
+});
+const carburantsMap = ref<Map<number, string[]>>(new Map());
+const pompeContainer = ref(null);
 
-    // Fonction pour récupérer les carburants pour une pompe spécifique
-    const getCarburantsForPompe = (pompeId: number): string[] => {
-      const pompe = pompes.value.find(p => p.id === pompeId);
-      return pompe?.carburants || [];
-    };
-
-    const openModal = (pompeId: number, carburantRestant: string) => {
-      modalData.value = {
-        pompeId,
-        carburantRestant
-      };
-      showModal.value = true;
-    };
-
-    const closeModal = () => {
-      showModal.value = false;
-    };
-
-    const rembourserEspece = async () => {
-      try {
-        // Code commenté pour la future implémentation avec la BD
-        /*
-        await fetch('https://linserv-info-01/~pk203743/S401/rembourserPompe.php', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            pompeId: modalData.value.pompeId,
-            methode: 'espece'
-          }),
-        });
-        */
-        console.log('Remboursement en espèce effectué');
-        closeModal();
-      } catch (error) {
-        console.error("Erreur lors du remboursement", error);
-      }
-    };
-
-    const rembourserCredit = async () => {
-      try {
-        // Code commenté pour la future implémentation avec la BD
-        /*
-        await fetch('https://linserv-info-01/~pk203743/S401/rembourserPompe.php', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            pompeId: modalData.value.pompeId,
-            methode: 'credit'
-          }),
-        });
-        */
-        console.log('Remboursement en crédit énergie effectué');
-        closeModal();
-      } catch (error) {
-        console.error("Erreur lors du remboursement", error);
-      }
-    };
-
-    const rembourserCB = async () => {
-      try {
-        // Code commenté pour la future implémentation avec la BD
-        /*
-        await fetch('https://linserv-info-01/~pk203743/S401/rembourserPompe.php', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            pompeId: modalData.value.pompeId,
-            methode: 'cb'
-          }),
-        });
-        */
-        console.log('Remboursement en CB effectué');
-        closeModal();
-      } catch (error) {
-        console.error("Erreur lors du remboursement", error);
-      }
-    };
-
-    onMounted(() => {
-      fetchPompes();
-    });
-
-    return {
-      pompes,
-      showModal,
-      modalData,
-      openModal,
-      closeModal,
-      rembourserEspece,
-      rembourserCredit,
-      rembourserCB,
-      getCarburantsForPompe
-    };
+// Fonction pour récupérer la liste des pompes depuis la BD
+const fetchPompes = async () => {
+  try {
+    console.log('Récupération des pompes depuis l\'API...');
+    const response = await fetch('https://linserv-info-01/~lm308981/S401/fetchPompes.php');
+    console.log('Réponse de l\'API reçue');
+    
+    const data = await response.json();
+    console.log('Données reçues:', data);
+    
+    if (Array.isArray(data)) {
+      pompes.value = data;
+      console.log(`${data.length} pompes récupérées`);
+      
+      // Stocker les carburants disponibles pour chaque pompe
+      data.forEach(pompe => {
+        if (pompe.id && pompe.carburants) {
+          carburantsMap.value.set(pompe.id, pompe.carburants);
+          console.log(`Pompe ${pompe.id}: ${pompe.carburants.length} carburants disponibles`);
+        }
+      });
+    } else {
+      console.error("Format de données incorrect:", data);
+    }
+  } catch (error) {
+    console.error("Erreur lors de la récupération des pompes", error);
   }
+};
+
+const getCarburantsForPompe = (pompeId: number) => {
+  return carburantsMap.value.get(pompeId) || [];
+};
+
+const openModal = (pompeId: number) => {
+  console.log(`Réinitialisation simple de la pompe ${pompeId}`);
+  
+  // Réinitialiser directement la pompe sans ouvrir le modal
+  resetPompeState(pompeId);
+};
+
+const closeModal = () => {
+  showModal.value = false;
+};
+
+// Nouvelle fonction pour réinitialiser l'état d'une pompe
+const resetPompeState = (pompeId: number) => {
+  console.log(`Réinitialisation de l'état de la pompe ${pompeId}`);
+  
+  // 1. Mise à jour locale
+  const pompeIndex = pompes.value.findIndex(p => p.id === pompeId);
+  if (pompeIndex >= 0) {
+    pompes.value[pompeIndex].status = 'active';
+    pompes.value[pompeIndex].details = null;
+    
+    if (pompes.value[pompeIndex].actions) {
+      pompes.value[pompeIndex].actions.payer = false;
+      pompes.value[pompeIndex].actions.arreter = false;
+    }
+  }
+  
+  // 2. Mise à jour dans localStorage
+  const pompeKey = `pompe_${pompeId}`;
+  try {
+    const pompeData = JSON.parse(localStorage.getItem(pompeKey) || '{}');
+    pompeData.status = 'active';
+    pompeData.details = null;
+    pompeData.selectedCarburant = '';
+    
+    if (pompeData.actions) {
+      pompeData.actions.payer = false;
+      pompeData.actions.arreter = false;
+    }
+    
+    localStorage.setItem(pompeKey, JSON.stringify(pompeData));
+  } catch (e) {
+    console.error("Erreur lors de la mise à jour du localStorage", e);
+  }
+  
+  // 3. Mise à jour dans la base de données
+  fetch(`https://linserv-info-01/~lm308981/S401/updatePompeState.php?pompeId=${pompeId}&state=active`, {
+    method: 'GET'
+  })
+  .then(response => response.json())
+  .then(data => {
+    console.log(`État de la pompe ${pompeId} mis à jour:`, data);
+    // Rafraîchir les données
+    fetchPompes();
+  })
+  .catch(error => {
+    console.error("Erreur lors de la mise à jour de l'état de la pompe", error);
+  });
+};
+
+const rembourserEspece = async () => {
+  if (!modalData.value.pompeId) return;
+  
+  try {
+    console.log(`Remboursement en espèce pour la pompe ${modalData.value.pompeId}`);
+    
+    // Récupérer l'ID de l'employé connecté
+    let userData = null;
+    try {
+      const userDataStr = localStorage.getItem('user');
+      if (userDataStr) {
+        userData = JSON.parse(userDataStr);
+        console.log('Données utilisateur récupérées:', userData);
+      }
+    } catch (e) {
+      console.error("Erreur lors de la récupération des données utilisateur:", e);
+    }
+    
+    const idEmploye = userData?.idEmploye || 1; // Utiliser 1 par défaut si aucun employé n'est connecté
+    
+    const response = await fetch('https://linserv-info-01/~lm308981/S401/rembourserPompe.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        pompeId: modalData.value.pompeId,
+        methode: 'espece',
+        montant: parseFloat(modalData.value.carburantRestant) || 0,
+        idEmploye: idEmploye,
+        idCarburant: modalData.value.idCarburant
+      }),
+    });
+    
+    const data = await response.json();
+    console.log('Réponse du remboursement:', data);
+    
+    if (data.success) {
+      resetPompeState(modalData.value.pompeId);
+      alert("Remboursement effectué avec succès !");
+      await fetchPompes();
+    } else {
+      alert(`Erreur lors du remboursement: ${data.error}`);
+    }
+    
+    closeModal();
+  } catch (error) {
+    console.error("Erreur lors du remboursement", error);
+  }
+};
+
+const rembourserCredit = async () => {
+  if (!modalData.value.pompeId) return;
+  
+  try {
+    console.log(`Remboursement en crédit pour la pompe ${modalData.value.pompeId}`);
+    
+    // Récupérer l'ID de l'employé connecté
+    let userData = null;
+    try {
+      const userDataStr = localStorage.getItem('user');
+      if (userDataStr) {
+        userData = JSON.parse(userDataStr);
+      }
+    } catch (e) {
+      console.error("Erreur lors de la récupération des données utilisateur:", e);
+    }
+    
+    const idEmploye = userData?.idEmploye || 1;
+    
+    const response = await fetch('https://linserv-info-01/~lm308981/S401/rembourserPompe.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        pompeId: modalData.value.pompeId,
+        methode: 'credit',
+        montant: parseFloat(modalData.value.carburantRestant) || 0,
+        idEmploye: idEmploye,
+        idCarburant: modalData.value.idCarburant
+      }),
+    });
+    
+    const data = await response.json();
+    console.log('Réponse du remboursement:', data);
+    
+    if (data.success) {
+      resetPompeState(modalData.value.pompeId);
+      alert("Remboursement effectué avec succès !");
+      await fetchPompes();
+    } else {
+      alert(`Erreur lors du remboursement: ${data.error}`);
+    }
+    
+    closeModal();
+  } catch (error) {
+    console.error("Erreur lors du remboursement", error);
+  }
+};
+
+const rembourserCB = async () => {
+  if (!modalData.value.pompeId) return;
+  
+  try {
+    console.log(`Remboursement par CB pour la pompe ${modalData.value.pompeId}`);
+    
+    // Récupérer l'ID de l'employé connecté
+    let userData = null;
+    try {
+      const userDataStr = localStorage.getItem('user');
+      if (userDataStr) {
+        userData = JSON.parse(userDataStr);
+      }
+    } catch (e) {
+      console.error("Erreur lors de la récupération des données utilisateur:", e);
+    }
+    
+    const idEmploye = userData?.idEmploye || 1;
+    
+    const response = await fetch('https://linserv-info-01/~lm308981/S401/rembourserPompe.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        pompeId: modalData.value.pompeId,
+        methode: 'cb',
+        montant: parseFloat(modalData.value.carburantRestant) || 0,
+        idEmploye: idEmploye,
+        idCarburant: modalData.value.idCarburant
+      }),
+    });
+    
+    const data = await response.json();
+    console.log('Réponse du remboursement:', data);
+    
+    if (data.success) {
+      resetPompeState(modalData.value.pompeId);
+      alert("Remboursement effectué avec succès !");
+      await fetchPompes();
+    } else {
+      alert(`Erreur lors du remboursement: ${data.error}`);
+    }
+    
+    closeModal();
+  } catch (error) {
+    console.error("Erreur lors du remboursement", error);
+  }
+};
+
+// Gestionnaire pour détecter les clics en dehors du conteneur
+const handleOutsideClick = (event: MouseEvent) => {
+  if (pompeContainer.value && !pompeContainer.value.contains(event.target as Node)) {
+    console.log('Clic détecté en dehors du conteneur de pompes');
+    emit('retour');
+  }
+};
+
+onMounted(() => {
+  console.log('Composant ListePompeExtended monté, récupération des pompes...');
+  fetchPompes();
+  
+  // Ajouter le gestionnaire de clic au document
+  document.addEventListener('mousedown', handleOutsideClick);
+});
+
+onUnmounted(() => {
+  // Supprimer le gestionnaire de clic lors du démontage du composant
+  document.removeEventListener('mousedown', handleOutsideClick);
 });
 </script>
 
 <style scoped>
 .liste-pompes-container {
   width: 100%;
-  padding: 20px;
+  display: flex;
+  padding: 0;
+  margin: 0;
+  position: relative; /* Pour s'assurer que les événements de clic sont correctement capturés */
+  z-index: 1;
 }
 
 .pompes-scroll-container {
   width: 100%;
-  overflow-x: scroll;
+  max-width: 100%;
+  overflow-x: auto;
   border: 1px solid #454D5E;
   border-radius: 12px;
   background-color: #EDF0F7;
@@ -214,7 +360,7 @@ export default defineComponent({
 .pompes-row {
   display: flex;
   padding: 20px;
-  width: 100%;
+  width: fit-content;  /* Pour s'adapter au contenu */
   min-width: 100%;
 }
 
@@ -287,4 +433,5 @@ export default defineComponent({
   background-color: #7f8c8d;
   color: white;
 }
+
 </style> 
