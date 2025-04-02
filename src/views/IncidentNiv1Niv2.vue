@@ -5,10 +5,26 @@
       <div class="incidents-list-panel">
         <div class="incidents-header">
           <h2>Incidents</h2>
-          <div class="filter-icon">
+          <div class="filter-icon" @click="toggleFilterMenu">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
             </svg>
+            
+            <!-- Menu déroulant de filtrage -->
+            <div v-if="showFilterMenu" class="filter-menu">
+              <div class="filter-option" @click="applyFilter('gravity-desc')">
+                Gravité : Plus grave au moins grave
+              </div>
+              <div class="filter-option" @click="applyFilter('gravity-asc')">
+                Gravité : Moins grave au plus grave
+              </div>
+              <div class="filter-option" @click="applyFilter('date-desc')">
+                Date : Plus récent au plus ancien
+              </div>
+              <div class="filter-option" @click="applyFilter('date-asc')">
+                Date : Plus ancien au plus récent
+              </div>
+            </div>
           </div>
         </div>
         
@@ -19,7 +35,7 @@
           
           <template v-else>
             <div 
-              v-for="incident in incidents" 
+              v-for="incident in sortedIncidents" 
               :key="incident.idIncident" 
               class="incident-item"
               :class="{
@@ -192,8 +208,30 @@ export default {
       loading: false,
       error: null,
       editMode: false,
-      editedIncident: null
+      editedIncident: null,
+      showFilterMenu: false,
+      currentFilter: null
     };
+  },
+  computed: {
+    sortedIncidents() {
+      if (!this.currentFilter) return this.incidents;
+
+      return [...this.incidents].sort((a, b) => {
+        switch (this.currentFilter) {
+          case 'gravity-desc':
+            return b.niveauIncident - a.niveauIncident;
+          case 'gravity-asc':
+            return a.niveauIncident - b.niveauIncident;
+          case 'date-desc':
+            return new Date(`${b.date}T${b.heure}`).getTime() - new Date(`${a.date}T${a.heure}`).getTime();
+          case 'date-asc':
+            return new Date(`${a.date}T${a.heure}`).getTime() - new Date(`${b.date}T${b.heure}`).getTime();
+          default:
+            return 0;
+        }
+      });
+    }
   },
   methods: {
     selectIncident(incident) {
@@ -348,6 +386,13 @@ export default {
       } finally {
         this.loading = false;
       }
+    },
+    toggleFilterMenu() {
+      this.showFilterMenu = !this.showFilterMenu;
+    },
+    applyFilter(filterType) {
+      this.currentFilter = filterType;
+      this.showFilterMenu = false;
     }
   },
   mounted() {
@@ -392,7 +437,42 @@ export default {
 }
 
 .filter-icon {
+  position: relative;
   cursor: pointer;
+  padding: 5px;
+}
+
+.filter-icon:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+}
+
+.filter-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background-color: white;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  min-width: 250px;
+}
+
+.filter-option {
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  color: #343a40;
+  font-size: 0.9rem;
+}
+
+.filter-option:hover {
+  background-color: #f8f9fa;
+}
+
+.filter-option:not(:last-child) {
+  border-bottom: 1px solid #dee2e6;
 }
 
 .incidents-list {
