@@ -24,6 +24,13 @@ import ListePompeComponent from "@/components/ListePompeComponent.vue";
 import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
 import CarteEnergieComponent from "@/components/CarteEnergieComponent.vue";
 import StocksComponent from "@/components/StocksComponent.vue";
+import StockGerantComponent from "@/components/StockGerantComponent.vue";
+import ProduitGerantComponent from "@/components/ProduitGerantComponent.vue";
+import EmpGerantComponent from "@/components/EmpGerantComponent.vue";
+import TableReleveComponent from "@/components/TableReleveComponent.vue";
+import CarteCreditEnergieComponent from "@/components/CarteCreditEnergieComponent.vue";
+import ComptabiliteGerantComponent from "@/components/ComptabiliteGerantComponent.vue";
+import BilanGerantComponent from "@/components/BilanGerantComponent.vue";
 import CaisseEtendueComponent from "@/components/CaisseEtendueComponent.vue";
 import StockExtendedComponent from "@/components/StockExtendedComponent.vue";
 
@@ -37,6 +44,18 @@ const layouts = {
   ],
   caisseEtendueLayout: [
     { type: CaisseEtendueComponent, width: 6, height: 4, index: 1 }
+  ],
+  gerant: [
+    {type: CaisseComponent, width: 3, height: 2, index:1},
+    {type: ListePompeComponent, width: 3, height: 1,index: 4},
+    {type: StockGerantComponent, width:2, height: 1,index:10},
+    {type: EmpGerantComponent,width:1,height: 1,index:12},
+    {type:TableReleveComponent,width:2,height:2,index:13},
+    {type: ListeIncidentsComponent, width: 1, height: 2,index:15},
+    {type:ProduitGerantComponent,width:2,height:1,index:16},
+    {type:CarteCreditEnergieComponent,width:1,height:1,index:18},
+    {type:ComptabiliteGerantComponent,width:2,height:1,index:22},
+    {type:BilanGerantComponent,width:1,height: 1,index:24}
   ],
   stocksExtended: [
     {type: StockExtendedComponent, width:6, height:4,index: 1}
@@ -75,5 +94,6 @@ const ouvrirStock = () => {
   gap: 10px;
   padding: 0;
   flex-grow: 1;
+  height: calc(100vh - 100px);
 }
 </style>
