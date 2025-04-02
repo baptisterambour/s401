@@ -1,15 +1,17 @@
 <template>
   <GridItem>
     <div class="stocks">
-      <h2>Stocks</h2>
+      <h2 @click="$emit('page-extend-stock')">Stocks</h2>
       <div class="produits-list">
+        <p v-if="loading" class="stock-center-message">Chargement...</p>
+        <p v-if="error" class="error stock-center-message">{{ error }}</p>
         <div v-for="(produit, index) in listeProduit" :key="index" class="produit">
           <div class="produit-header">
             <div :class="['etat', getEtatClass(produit)]"></div>
             <span class="produit-name">{{ produit.nomProduit }}</span>
           </div>
           <div class="produit-status">
-            <span>{{ produit.disponible ? (produit.quantiteFaible ? 'Stock faible' : 'Disponible') : 'Rupture' }}</span>
+            <span>Stock: {{ produit.qteEnStock }}{{ produit.unite !== 'unite' ? ' ' + produit.unite : '' }}</span>
           </div>
         </div>
       </div>
@@ -17,27 +19,45 @@
   </GridItem>
 </template>
 
-<script setup lang="ts">
-import { ref } from 'vue';
+<script setup>
+import { ref, onMounted } from 'vue';
 import GridItem from "@/components/GridItem.vue";
 
-interface Produit {
-  nomProduit: string;
-  disponible: boolean;
-  quantiteFaible: boolean;
-}
+const listeProduit = ref([]);
+const loading = ref(true);
+const error = ref(null);
 
-const listeProduit = ref<Produit[]>([
-  { nomProduit: "E10", disponible: false, quantiteFaible: true },
-  { nomProduit: "Eau minérale 6 x 50cl", disponible: true, quantiteFaible: true },
-  { nomProduit: "SP-95", disponible: true, quantiteFaible: true }
-]);
-
-const getEtatClass = (produit: Produit) => {
-  if (!produit.disponible) return "rupture";
-  if (produit.quantiteFaible) return "quantite-faible";
+const getEtatClass = (produit) => {
+  if (produit.unite === 'unite') {
+    if (produit.qteEnStock <= 0) return "rupture";
+    if (produit.qteEnStock < 5) return "quantite-faible";
+    return "disponible";
+  } else if (produit.unite === 'litre') {
+    if (produit.qteEnStock <= 0) return "rupture";
+    if (produit.qteEnStock < 50) return "quantite-faible";
+    return "disponible";
+  } else if (produit.unite === 'kg') {
+    if (produit.qteEnStock <= 0) return "rupture";
+    if (produit.qteEnStock < 10) return "quantite-faible";
+    return "disponible";
+  }
+  // Pour les autres unités, on utilise la même logique que pour les unités
+  if (produit.qteEnStock <= 0) return "rupture";
+  if (produit.qteEnStock < 5) return "quantite-faible";
   return "disponible";
 };
+
+onMounted(async () => {
+  try {
+    const response = await fetch("https://linserv-info-01.campus.unice.fr/~pk203743/S401/fetchProduits.php");
+    listeProduit.value = await response.json();
+    console.log(listeProduit.value);
+  } catch (err) {
+    error.value = err.message;
+  } finally {
+    loading.value = false;
+  }
+});
 </script>
 
 <style>
@@ -109,5 +129,14 @@ const getEtatClass = (produit: Produit) => {
 
 .stocks .etat.rupture {
   background-color: var(--accent-red);
+}
+
+.stock-center-message {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.error {
+  color: red;
 }
 </style>
