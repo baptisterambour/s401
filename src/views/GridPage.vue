@@ -12,6 +12,7 @@
         @retour-grid="revenirAuGrid"
         @mise-a-jour-liste="miseAJourListeProduit"
     />
+
   </div>
 </template>
 
@@ -23,6 +24,7 @@ import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
 import CarteEnergieComponent from "@/components/CarteEnergieComponent.vue";
 import StocksComponent from "@/components/StocksComponent.vue";
 import CaisseEtendueComponent from "@/components/CaisseEtendueComponent.vue";
+import StockExtendedComponent from "@/components/StockExtendedComponent.vue";
 
 const layouts = {
   default: [
@@ -35,6 +37,9 @@ const layouts = {
   caisseEtendueLayout: [
     { type: CaisseEtendueComponent, width: 6, height: 4, index: 1 }
   ],
+  stocksExtended: [
+    {type: StockExtendedComponent, width:6, height:4,index: 1}
+  ]
 };
 
 const currentLayout = ref(layouts.default);
@@ -56,6 +61,9 @@ const revenirAuGrid = (nouvelleListe: any[]) => {
   listeProduit.value = [...nouvelleListe];
   currentLayout.value = layouts.default;
 };
+const ouvrirStock = () => {
+  currentLayout.value = layouts.stocksExtended;
+}
 </script>
 
 <style scoped>
@@ -66,6 +74,5 @@ const revenirAuGrid = (nouvelleListe: any[]) => {
   gap: 10px;
   padding: 0;
   flex-grow: 1;
-  height: calc(95vh - 20px);
 }
 </style>
