@@ -11,6 +11,7 @@
         @valider-achat="ouvrirGrandeCaisse"
         @retour-grid="revenirAuGrid"
         @mise-a-jour-liste="miseAJourListeProduit"
+        @page-extend-stock="ouvrirStock"
     />
 
   </div>
