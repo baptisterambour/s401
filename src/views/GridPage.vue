@@ -34,6 +34,24 @@ import BilanGerantComponent from "@/components/BilanGerantComponent.vue";
 import CaisseEtendueComponent from "@/components/CaisseEtendueComponent.vue";
 import StockExtendedComponent from "@/components/StockExtendedComponent.vue";
 
+// Information de l'employé connecté
+const nomEmploye = ref('');
+
+onMounted(() => {
+  const userData = localStorage.getItem('user');
+  if (userData) {
+    const user = JSON.parse(userData);
+    // Afficher le prénom et le nom au lieu de l'identifiant
+    if (user.prenom && user.nom) {
+      nomEmploye.value = `${user.prenom} ${user.nom}`;
+    } else {
+      console.log(user);
+      // Fallback sur l'identifiant si nom/prénom ne sont pas disponibles
+      nomEmploye.value = 'aaaaa';
+    }
+  }
+});
+
 const layouts = {
   default: [
     { type: CaisseComponent, width: 3, height: 4, index: 1 },
@@ -87,6 +105,19 @@ const ouvrirStock = () => {
 </script>
 
 <style scoped>
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  height: 40px;
+}
+
+.header-right {
+  font-weight: 500;
+  padding: 5px 10px;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
