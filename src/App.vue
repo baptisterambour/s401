@@ -29,7 +29,7 @@ header {
   display: flex;
   flex-direction: row;
   justify-content: end;
-  gap: 20px;
+  gap: 50px;
 }
 
 header a {

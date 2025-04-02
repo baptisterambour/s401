@@ -1,8 +1,10 @@
 <script lang="ts">
-import {defineComponent, onMounted, ref} from 'vue';
+import {defineComponent, nextTick, onMounted, ref} from 'vue';
+import BasePopUp from "@/components/header-widget/BasePopUp.vue";
 
 
 export default defineComponent({
+  components: {BasePopUp},
   props: {
     type: { // types can be Calendar, Task, Documents
       type: String,
@@ -12,10 +14,38 @@ export default defineComponent({
   setup(props) {
     const widgetType = ref(props.type);
     const widget = ref(getWidget(props.type));
+    const widgetRef = ref<HTMLElement | null>(null);
+    const popupRef = ref<InstanceType<typeof BasePopUp> | null>(null);
+    const popupPosition = ref({ top: "0px", left: "0px" });
+    const popupVisible = ref("block");
 
+    // Fonction pour calculer la position du popup
+    const updatePopupPosition = () => {
+      if (widgetRef.value && popupRef.value) {
+        const widgetRect = widgetRef.value.getBoundingClientRect();
+        // const popupRect = popupRef.value.$el.getBoundingClientRect();
 
-    return {widgetType, widget};
+        popupPosition.value = {
+          top: `${widgetRect.bottom + window.scrollY}px`, // En dessous du widget
+          left: `${widgetRect.left}px` // Aligné à droite
+        };
+        if (popupVisible.value === "none") {
+          popupVisible.value = "block";
+        } else {
+          popupVisible.value = "none";
+        }
+      }
+    };
+
+    onMounted(() => {
+      nextTick(updatePopupPosition);
+      window.addEventListener("resize", updatePopupPosition);
+      window.addEventListener("scroll", updatePopupPosition);
+    });
+
+    return { widgetType, widget, widgetRef, popupRef, popupPosition, popupVisible, updatePopupPosition };
   }
+
 });
 
 const getWidget = (widgetType: string) => {
@@ -49,14 +79,12 @@ const getWidget = (widgetType: string) => {
   return { title: title, location: location, description: description };
 }
 
-onMounted(() => {
-});
-
 </script>
 
 <template>
 
-  <div class="header-widget">
+  <div ref="widgetRef" class="header-widget" @click="updatePopupPosition">
+
     <div class="header-widget__header">
       <h2 class="header-widget__title">{{ widget.title }}</h2>
       <h3 class="header-widget__location">{{ widget.location }}</h3>
@@ -65,6 +93,12 @@ onMounted(() => {
       <p class="header-widget__description">{{ widget.description }}</p>
     </div>
   </div>
+
+  <BasePopUp
+      v-if="popupVisible"
+      ref="popupRef"
+      :title="widgetType"
+      :style="{ top: popupPosition.top, left: popupPosition.left, display: popupVisible }" />
 
 </template>
 
