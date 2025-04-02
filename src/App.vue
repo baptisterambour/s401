@@ -1,113 +1,205 @@
 <template>
-  <div id="app">
-    <header>
-      <nav class="navigation-bar">
-        <router-link to="/">Accueil</router-link> |
-        <router-link to="/about">À propos</router-link> |
-        <router-link to="/login">Connexion</router-link>
-        <button @click="toggleStoreStatus" class="open-station-button">
-          <span :class="{'circle-open': isStationOpen, 'circle-closed': !isStationOpen}"></span>
-          {{ isStationOpen ? 'Magasin ouvert' : 'Magasin fermé' }}
-        </button>
-      </nav>
-    </header>
+  <GridItem @click="afficheDetailsIncidents">
+    <div class="liste-incident">
+      <h2>Incidents</h2>
+      <div class="incidents-list">
+        <div
+            v-for="incident in incidents"
+            :key="incident.idIncident"
+            class="incident"
+            :class="{ 'resolved': incident.status }"
+        >
+          <div class="incident-header">
+            <div class="etat"
+                 :class="{
+                   'niveau-3': incident.niveauIncident === 3,
+                   'niveau-2': incident.niveauIncident === 2,
+                   'niveau-1': incident.niveauIncident === 1
+                 }"
+            ></div>
+            <span class="incident-name">{{ incident.intitule }}</span>
+          </div>
 
-    <main>
-      <router-view />
-    </main>
-  </div>
+          <span class="incident-status" :class="{ 'resolved': incident.status }">
+            {{ incident.status ? 'Résolu' : 'Non résolu' }}
+          </span>
+        </div>
+
+        <div v-if="incidents.length === 0 && !loading" class="no-incidents">
+          Aucun incident signalé
+        </div>
+        <div v-if="loading" class="loading-incidents">
+          Chargement des incidents...
+        </div>
+      </div>
+    </div>
+  </GridItem>
 </template>
 
 <script>
+import GridItem from "@/components/GridItem.vue";
+import { fetchIncidents } from '@/services/IncidentService';
+
 export default {
-  name: 'App',
-  //Pour le bouton ouverture de la station
+  components: { GridItem },
   data() {
     return {
-      isStationOpen: false,
+      incidents: [],
+      loading: false,
+      error: null
     };
   },
   methods: {
-    toggleStoreStatus() {
-      this.isStationOpen = !this.isStationOpen; 
-      
-      // Appel à l'API pour mettre à jour le statut des pompes
-      fetch('https://linserv-info-01/~rl303414/S401/updatePompesStatus.php', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          etat: this.isStationOpen ? 1 : 0
-        }),
-      })
-      .then(response => response.json())
-      .then(data => {
-        console.log('Réponse du serveur:', data);
-      })
-      .catch(error => {
-        console.error('Erreur lors de la mise à jour des pompes:', error);
-      });
+    afficheDetailsIncidents() {
+      this.$router.push({ name: 'IncidentNiv1Niv2' });
+    },
+    async loadIncidents() {
+      this.loading = true;
+      try {
+        this.incidents = await fetchIncidents();
+      } catch (error) {
+        this.error = "Erreur lors du chargement des incidents";
+        console.error(error);
+      } finally {
+        this.loading = false;
+      }
     }
+  },
+  mounted() {
+    this.loadIncidents();
   }
 };
 </script>
 
 <style>
-
-
-header {
-  background-color: var(--primary-color);
-  border-bottom: 1px solid var(--base-900);
-  padding: 10px;
-  text-align: center;
+.liste-incident {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 10px;
 }
 
-header a {
-  margin: 0 15px;
-  text-decoration: none;
+.liste-incident h2 {
+  margin: 10px 0;
+  font-size: 1.1rem;
+  position: relative;
+  padding-left: 4px;
+}
+
+.liste-incident h2:before {
+  content: "▲";
+  position: relative;
+  margin-right: 5px;
+  font-size: 0.8rem;
+  top: -2px;
+}
+
+.liste-incident .incidents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  max-height: calc(100% - 40px);
+  padding-right: 5px;
+}
+
+.liste-incident .incidents-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.liste-incident .incidents-list::-webkit-scrollbar-track {
+  background-color: #f1f1f1;
+  border-radius: 4px;
+}
+
+.liste-incident .incidents-list::-webkit-scrollbar-thumb {
+  background-color: #ddd;
+  border-radius: 4px;
+}
+
+.liste-incident .incident {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 10px 10px 10px 10px;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  background-color: #ffffff;
+  margin-bottom: 8px;
+}
+
+/* Fond vert clair pour les incidents résolus */
+.liste-incident .incident.resolved {
+  background-color: #d4edda;
+  border-color: #c3e6cb;
+}
+
+.liste-incident .incident-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+
+.liste-incident .etat {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  margin-right: 12px;
+  margin-left: 12px;
+  margin-top: 3px;
+}
+
+/* Style pour les marqueurs d'incident selon leur niveau */
+.liste-incident .etat.niveau-1 {
+  background-color: #ffc107; /* Jaune */
+}
+
+.liste-incident .etat.niveau-2 {
+  background-color: #fd7e14; /* Orange */
+}
+
+.liste-incident .etat.niveau-3 {
+  background-color: #dc3545; /* Rouge */
+}
+
+.liste-incident .incident-name {
+  font-weight: bold;
+  font-size: 16px;
+  word-break: break-word;
+  white-space: normal;
+  overflow-wrap: break-word;
+  width: 100%;
+  line-height: 1.3;
+}
+
+.liste-incident .incident-status {
+  font-size: 14px;
+  color: #6c757d; /* Gris */
+  margin-top: 10px;
+  white-space: nowrap;
+  display: inline-block;
   font-weight: bold;
 }
 
-header a:hover {
-  text-decoration: underline;
+/* Couleur du statut "Résolu" */
+.liste-incident .incident-status.resolved {
+  color: #28a745; /* Vert */
 }
 
-main {
-  padding: 20px;
+.no-incidents, .loading-incidents {
+  text-align: center;
+  padding: 15px;
+  color: var(--base-800);
+  font-style: italic;
 }
 
-/**Bouton ouverture de la station */
-/**pour gérer la disposition de la barre de navigation et sa couleur*/
-.navigation-bar {
-  display: flex;
-  justify-content:center;
-  align-items: center; 
-}
-
-.open-station-button {
-  background-color: white;
-  color: black;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  cursor: pointer;
+.liste-incident .info {
   display: flex;
   align-items: center;
-}
-
-.circle-open {
-  background-color: green;
-}
-
-.circle-closed {
-  background-color: red;
-}
-
-span {
-  width: 20px;
-  height: 20px; 
-  border-radius: 50%;
-  margin-right: 8px; 
+  width: 100%;
 }
 </style>
