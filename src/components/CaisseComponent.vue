@@ -69,7 +69,7 @@ export default {
   },
   async mounted() {
     try {
-      const response = await fetch("https://linserv-info-01/~rb306608/S401/fetchProduitCaisse.php");
+      const response = await fetch("https://linserv-info-01.campus.unice.fr/~rb306608/S401/fetchProduitCaisse.php");
       const data = await response.json();
       console.log(data);
       this.produitsDisponibles = data.map(produit => ({
@@ -95,8 +95,9 @@ export default {
   },
   methods: {
     rechercherProduit() {
+      // Recherche par codeProduit au lieu de nomProduit
       const produitTrouve = this.produitsDisponibles.find(produit =>
-          produit.nomProduit.toLowerCase().includes(this.searchQuery.toLowerCase())
+          produit.codeProduit.toString().includes(this.searchQuery) // Recherche sur codeProduit
       );
 
       if (produitTrouve) {

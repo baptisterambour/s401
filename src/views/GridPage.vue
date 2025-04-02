@@ -38,11 +38,7 @@ const layouts = {
 };
 
 const currentLayout = ref(layouts.default);
-const listeProduit = ref([
-  { nomProduit: "Produit 1", codeProduit:123456789, prix: 25.25, quantite: 2 },
-  { nomProduit: "Produit 2", codeProduit:789456123, prix: 45.99, quantite: 1 },
-  { nomProduit: "Produit 3",codeProduit:987654321, prix: 10.50, quantite: 1 }
-]);
+const listeProduit = ref([]);
 
 const miseAJourListeProduit = (nouvelleListe: any[]) => {
   listeProduit.value = nouvelleListe;
