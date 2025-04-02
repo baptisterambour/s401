@@ -86,5 +86,6 @@ const ouvrirGrandeCaisse = () => {
   gap: 10px;
   padding: 0;
   flex-grow: 1;
+  height: calc(100vh - 100px);
 }
 </style>
