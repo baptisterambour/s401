@@ -15,28 +15,29 @@
         <div class="incidents-list">
           <div 
             v-for="incident in incidents" 
-            :key="incident.id" 
+            :key="incident.idIncident" 
             class="incident-item"
             :class="{
-              'incident-resolved': incident.status === 'Résolu',
-              'incident-unresolved': incident.status === 'Non résolu',
-              'selected': selectedIncident && selectedIncident.id === incident.id
+              'selected': selectedIncident && selectedIncident.idIncident === incident.idIncident
             }"
             @click="selectIncident(incident)"
           >
-            <div class="incident-status-icon">
-              <div 
-                class="status-dot" 
-                :class="{
-                  'resolved': incident.status === 'Résolu',
-                  'unresolved': incident.status === 'Non résolu'
-                }"
-              ></div>
+            <div 
+              class="incident-marker" 
+              :class="{
+                'niveau-1': incident.niveauIncident === 1,
+                'niveau-2': incident.niveauIncident === 2,
+                'niveau-3': incident.niveauIncident === 3
+              }"
+            ></div>
+            <div class="incident-content">
+              <div class="incident-title">{{ incident.intitule }}</div>
+              <div class="incident-date">{{ formatDate(incident.date) }}</div>
+              <div class="incident-status" :class="{'resolved': incident.status}">
+                {{ incident.status ? 'Résolu' : 'Non résolu' }}
+              </div>
             </div>
-            <div class="incident-details">
-              <span class="incident-name">{{ incident.name }}</span>
-              <span class="incident-time">{{ incident.time }}</span>
-            </div>
+            <div class="incident-time">{{ getTimeAgo(incident.date, incident.heure) }}</div>
           </div>
         </div>
       </div>
@@ -44,45 +45,60 @@
       <!-- Panneau de droite : Détails de l'incident -->
       <div v-if="selectedIncident" class="incident-details-panel">
         <div class="incident-details-header">
-          <h2>{{ selectedIncident.name }}</h2>
-          <span class="incident-timestamp">Signalé il y a 5 min</span>
+          <h2>{{ selectedIncident.intitule }}</h2>
+          <span class="incident-timestamp">
+            Signalé il y a {{ getTimeAgo(selectedIncident.date, selectedIncident.heure) }}
+          </span>
         </div>
 
-        <div class="incident-details-content">
-          <div class="detail-row">
-            <span class="detail-label">Créé par</span>
-            <span class="detail-value">{{ selectedIncident.createdBy }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">ID</span>
-            <span class="detail-value">{{ selectedIncident.id }}</span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">Statut</span>
-            <span class="detail-value">
-              <span 
-                :class="{
-                  'status-resolved': selectedIncident.status === 'Résolu',
-                  'status-unresolved': selectedIncident.status === 'Non résolu'
-                }"
-              >
-                {{ selectedIncident.status }}
-              </span>
-            </span>
-          </div>
-          <div class="detail-row">
-            <span class="detail-label">Le</span>
-            <span class="detail-value">{{ selectedIncident.date }}</span>
-          </div>
+        <!-- Table d'information -->
+        <div class="incident-info-table">
 
-          <div class="description-section">
-            <h3>Description</h3>
-            <p>{{ selectedIncident.description }}</p>
+          
+          <div class="info-cell">
+            <span class="info-label">ID</span>
+            <span class="info-value">{{ selectedIncident.idIncident }}</span>
           </div>
+          
+          <div class="info-cell">
+            <span class="info-label">Statut</span>
+            <button class="resolve-button" @click="toggleIncidentStatus">
+              {{ selectedIncident.status ? 'Résolu' : 'Résoudre' }}
+            </button>
+          </div>
+          
+          <div class="info-cell">
+            <span class="info-label">Le</span>
+            <span class="info-value">{{ formatDateTime(selectedIncident.date, selectedIncident.heure) }}</span>
+          </div>
+        </div>
+        
+        <div class="description-section">
+          <h3>Description</h3>
+          <p>{{ selectedIncident.detailTechnique }}</p>
+        </div>
+        
+        <div class="remarks-section" v-if="selectedIncident.autreRemarque">
+          <h3>Remarques supplémentaires</h3>
+          <p>{{ selectedIncident.autreRemarque }}</p>
+        </div>
+        
+        <div class="solution-section" v-if="selectedIncident.status && selectedIncident.solutionApportee">
+          <h3>Solution apportée</h3>
+          <p>{{ selectedIncident.solutionApportee }}</p>
+        </div>
+        
+        <div class="advice-section" v-if="selectedIncident.status && selectedIncident.conseilAVenir">
+          <h3>Conseil pour l'avenir</h3>
+          <p>{{ selectedIncident.conseilAVenir }}</p>
         </div>
 
         <div class="incident-actions">
           <button @click="modifyIncident" class="modify-button">MODIFIER</button>
+          <div class="nav-buttons">
+            <button @click="navigateIncidents(-1)" class="nav-button">&lt;</button>
+            <button @click="navigateIncidents(1)" class="nav-button">&gt;</button>
+          </div>
         </div>
       </div>
     </div>
@@ -90,56 +106,84 @@
 </template>
 
 <script>
+import { fetchIncidents } from '@/services/IncidentService';
+
 export default {
   name: 'IncidentNiv1Niv2Component',
   data() {
     return {
-      incidents: [
-        { 
-          id: 354, 
-          name: 'Pompe 3', 
-          status: 'Résolu', 
-          time: 'Il y a 5 min', 
-          createdBy: 'Jean Jean', 
-          date: '12/02/2025 à 13:21', 
-          description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer eu magna finibus, sollicitudin massa a, elementum neque. Quisque odio arcu, rhoncus in orci quis, ultricies condimentum felis. Curabitur fermentum in augue elementum efficitur.' 
-        },
-        { 
-          id: 2, 
-          name: 'Caisse 2', 
-          status: 'Non résolu', 
-          time: '11:32', 
-          createdBy: 'Jean Jean', 
-          date: '12/02/2025 à 13:21', 
-          description: 'Description de l\'incident.' 
-        },
-        { 
-          id: 3, 
-          name: 'Monique', 
-          status: 'Résolu', 
-          time: '08:44', 
-          createdBy: 'Jean Jean', 
-          date: '12/02/2025 à 13:21', 
-          description: 'Description de l\'incident.' 
-        },
-      ],
+      incidents: [],
       selectedIncident: null,
+      loading: false,
+      error: null
     };
   },
   methods: {
     selectIncident(incident) {
       this.selectedIncident = incident;
     },
+    formatDate(date) {
+      const dateObj = new Date(date);
+      return dateObj.toLocaleDateString('fr-FR');
+    },
+    formatDateTime(date, time) {
+      const dateObj = new Date(`${date}T${time}`);
+      return dateObj.toLocaleString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    },
+    getTimeAgo(date, time) {
+      const dateObj = new Date(`${date}T${time}`);
+      const now = new Date();
+      const diffMinutes = Math.floor((now.getTime() - dateObj.getTime()) / (1000 * 60));
+      
+      if (diffMinutes < 60) {
+        return `${diffMinutes} min`;
+      }
+      return `${Math.floor(diffMinutes / 60)} h`;
+    },
     modifyIncident() {
-      // Logique pour modifier l'incident
+      // À implémenter : logique de modification
       console.log('Modifier incident:', this.selectedIncident);
     },
+    toggleIncidentStatus() {
+      if (this.selectedIncident) {
+        this.selectedIncident.status = !this.selectedIncident.status;
+      }
+    },
+    navigateIncidents(direction) {
+      if (!this.selectedIncident) return;
+      
+      const currentIndex = this.incidents.findIndex(
+        inc => inc.idIncident === this.selectedIncident.idIncident
+      );
+      const newIndex = currentIndex + direction;
+      
+      if (newIndex >= 0 && newIndex < this.incidents.length) {
+        this.selectedIncident = this.incidents[newIndex];
+      }
+    },
+    async loadIncidents() {
+      this.loading = true;
+      try {
+        this.incidents = await fetchIncidents();
+        if (this.incidents.length > 0) {
+          this.selectedIncident = this.incidents[0];
+        }
+      } catch (error) {
+        this.error = "Erreur lors du chargement des incidents";
+        console.error(error);
+      } finally {
+        this.loading = false;
+      }
+    }
   },
   mounted() {
-    // Sélectionner le premier incident par défaut
-    if (this.incidents.length > 0) {
-      this.selectedIncident = this.incidents[0];
-    }
+    this.loadIncidents();
   }
 };
 </script>
@@ -153,13 +197,17 @@ export default {
 .incidents-layout {
   display: flex;
   width: 100%;
+  height: 100%;
 }
 
+/* Panneau de gauche : liste des incidents */
 .incidents-list-panel {
-  width: 30%;
-  background-color: #f4f4f4;
-  border-right: 1px solid #e0e0e0;
+  width: 35%;
+  min-width: 300px;
+  background-color: #f8f9fa;
   padding: 20px;
+  overflow-y: auto;
+  height: 100%;
 }
 
 .incidents-header {
@@ -172,6 +220,7 @@ export default {
 .incidents-header h2 {
   margin: 0;
   font-size: 1.5rem;
+  font-weight: bold;
 }
 
 .filter-icon {
@@ -185,123 +234,206 @@ export default {
 }
 
 .incident-item {
+  position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   padding: 15px;
-  background-color: white;
-  border-radius: 8px;
+  background-color: #ffffff;
+  border-radius: 4px;
   cursor: pointer;
-  transition: background-color 0.3s;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .incident-item.selected {
-  background-color: #e6f2ff;
-  border-left: 4px solid #0066cc;
+  border-left: 3px solid #343a40;
+  background-color: #f0f0f0;
 }
 
-.incident-resolved {
-  background-color: #e6f2e6;
-}
-
-.incident-unresolved {
-  background-color: #fff0e6;
-}
-
-.incident-status-icon {
-  margin-right: 15px;
-}
-
-.status-dot {
-  width: 12px;
-  height: 12px;
+.incident-marker {
+  position: absolute;
+  left: -10px;
+  top: 15px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
+  transform: rotate(45deg);
 }
 
-.status-dot.resolved {
-  background-color: #48b748;
+.incident-marker.niveau-1 {
+  background-color: #FFD700; /* Jaune */
 }
 
-.status-dot.unresolved {
-  background-color: #ff4d4d;
+.incident-marker.niveau-2 {
+  background-color: #FF8C00; /* Orange */
 }
 
-.incident-details {
+.incident-marker.niveau-3 {
+  background-color: #FF0000; /* Rouge */
+}
+
+.incident-content {
   display: flex;
   flex-direction: column;
+  width: 100%;
 }
 
-.incident-name {
+.incident-title {
   font-weight: bold;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.incident-date {
+  color: #888;
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.incident-status {
+  font-size: 0.8rem;
+  color: #FF4D4D;
+  display: block;
+}
+
+.incident-status.resolved {
+  color: #48B748;
 }
 
 .incident-time {
   color: #888;
   font-size: 0.8rem;
+  text-align: right;
+  margin-top: 5px;
 }
 
+/* Panneau de droite : détails de l'incident */
 .incident-details-panel {
-  width: 70%;
-  padding: 30px;
+  flex: 1;
+  padding: 20px;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  height: 100%;
+  background-color: white;
 }
 
 .incident-details-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 30px;
 }
 
-.incident-details-content {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.detail-row {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid #e0e0e0;
-  padding-bottom: 10px;
-}
-
-.detail-label {
-  color: #666;
-}
-
-.detail-value {
+.incident-details-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
   font-weight: bold;
 }
 
-.status-resolved {
-  color: #48b748;
+.incident-timestamp {
+  color: #666;
+  text-align: right;
 }
 
-.status-unresolved {
-  color: #ff4d4d;
+/* Table d'informations (Créé par, ID, Statut, Le) */
+.incident-info-table {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 30px;
 }
 
-.description-section {
-  margin-top: 20px;
+.info-cell {
+  display: flex;
+  flex-direction: column;
 }
 
-.description-section h3 {
+.info-label {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.info-value {
+  font-weight: bold;
+}
+
+/* Style pour le bouton Résoudre */
+.resolve-button {
+  background-color: #343a40;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  padding: 3px 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  display: inline-block;
+  font-weight: normal;
+}
+
+/* Sections de description, remarques, etc. */
+.description-section,
+.remarks-section,
+.solution-section,
+.advice-section {
+  margin-bottom: 25px;
+}
+
+.description-section h3,
+.remarks-section h3,
+.solution-section h3,
+.advice-section h3 {
   margin-bottom: 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
+.description-section p,
+.remarks-section p,
+.solution-section p,
+.advice-section p {
+  line-height: 1.5;
+  color: #333;
+}
+
+/* Actions en bas du panneau de détails */
 .incident-actions {
   margin-top: auto;
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
 }
 
 .modify-button {
-  background-color: #0066cc;
+  background-color: #343a40;
   color: white;
   border: none;
   padding: 10px 20px;
-  border-radius: 5px;
+  border-radius: 4px;
   cursor: pointer;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.nav-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.nav-button {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #343a40;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
 }
 </style>
