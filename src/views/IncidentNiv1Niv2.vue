@@ -51,6 +51,17 @@
             </div>
           </template>
         </div>
+
+        <div class="button-container">
+          <button 
+            class="valider-button" 
+            @click="saveIncident" 
+            :disabled="!editMode"
+            :class="{ 'active': editMode }"
+          >
+            Valider
+          </button>
+        </div>
       </div>
 
       <!-- Panneau de droite : Détails de l'incident -->
@@ -64,8 +75,6 @@
 
         <!-- Table d'information -->
         <div class="incident-info-table">
-
-          
           <div class="info-cell">
             <span class="info-label">ID</span>
             <span class="info-value">{{ selectedIncident.idIncident }}</span>
@@ -84,27 +93,77 @@
           </div>
         </div>
         
-        <div class="description-section">
-          <h3>Description</h3>
-          <p>{{ selectedIncident.detailTechnique }}</p>
+        <!-- Mode affichage -->
+        <div v-if="!editMode">
+          <div class="description-section">
+            <h3>Description</h3>
+            <p>{{ selectedIncident.detailTechnique }}</p>
+          </div>
+          
+          <div class="remarks-section" v-if="selectedIncident.autreRemarque">
+            <h3>Remarques supplémentaires</h3>
+            <p>{{ selectedIncident.autreRemarque }}</p>
+          </div>
+          
+          <div class="solution-section" v-if="selectedIncident.status && selectedIncident.solutionApportee">
+            <h3>Solution apportée</h3>
+            <p>{{ selectedIncident.solutionApportee }}</p>
+          </div>
+          
+          <div class="advice-section" v-if="selectedIncident.status && selectedIncident.conseilAVenir">
+            <h3>Conseil pour l'avenir</h3>
+            <p>{{ selectedIncident.conseilAVenir }}</p>
+          </div>
         </div>
         
-        <div class="remarks-section" v-if="selectedIncident.autreRemarque">
-          <h3>Remarques supplémentaires</h3>
-          <p>{{ selectedIncident.autreRemarque }}</p>
-        </div>
-        
-        <div class="solution-section" v-if="selectedIncident.status && selectedIncident.solutionApportee">
-          <h3>Solution apportée</h3>
-          <p>{{ selectedIncident.solutionApportee }}</p>
-        </div>
-        
-        <div class="advice-section" v-if="selectedIncident.status && selectedIncident.conseilAVenir">
-          <h3>Conseil pour l'avenir</h3>
-          <p>{{ selectedIncident.conseilAVenir }}</p>
+        <!-- Mode édition -->
+        <div v-else class="edit-form">
+          <div class="form-group">
+            <label for="detailTechnique">Description</label>
+            <textarea 
+              id="detailTechnique" 
+              v-model="editedIncident.detailTechnique" 
+              rows="4"
+              class="form-control"
+            ></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="autreRemarque">Remarques supplémentaires</label>
+            <textarea 
+              id="autreRemarque" 
+              v-model="editedIncident.autreRemarque" 
+              rows="3"
+              class="form-control"
+            ></textarea>
+          </div>
+          
+          <div class="form-group" v-if="editedIncident.status">
+            <label for="solutionApportee">Solution apportée</label>
+            <textarea 
+              id="solutionApportee" 
+              v-model="editedIncident.solutionApportee" 
+              rows="3"
+              class="form-control"
+            ></textarea>
+          </div>
+          
+          <div class="form-group" v-if="editedIncident.status">
+            <label for="conseilAVenir">Conseil pour l'avenir</label>
+            <textarea 
+              id="conseilAVenir" 
+              v-model="editedIncident.conseilAVenir" 
+              rows="3"
+              class="form-control"
+            ></textarea>
+          </div>
+          
+          <div class="edit-actions">
+            <button @click="cancelEdit" class="cancel-button">Annuler</button>
+          </div>
         </div>
 
-        <div class="incident-actions">
+        <div class="incident-actions" v-if="!editMode">
           <button @click="modifyIncident" class="modify-button">MODIFIER</button>
           <div class="nav-buttons">
             <button @click="navigateIncidents(-1)" class="nav-button">&lt;</button>
@@ -122,7 +181,7 @@
 </template>
 
 <script>
-import { fetchIncidents } from '@/services/IncidentService';
+import { fetchIncidents, updateIncident } from '@/services/IncidentService';
 
 export default {
   name: 'IncidentNiv1Niv2Component',
@@ -131,12 +190,22 @@ export default {
       incidents: [],
       selectedIncident: null,
       loading: false,
-      error: null
+      error: null,
+      editMode: false,
+      editedIncident: null
     };
   },
   methods: {
     selectIncident(incident) {
-      this.selectedIncident = incident;
+      // Si on est en mode édition, demander confirmation avant de changer d'incident
+      if (this.editMode) {
+        if (confirm('Des modifications sont en cours. Voulez-vous vraiment quitter sans sauvegarder ?')) {
+          this.editMode = false;
+          this.selectedIncident = incident;
+        }
+      } else {
+        this.selectedIncident = incident;
+      }
     },
     formatDate(date) {
       const dateObj = new Date(date);
@@ -163,8 +232,46 @@ export default {
       return `${Math.floor(diffMinutes / 60)} h`;
     },
     modifyIncident() {
-      // À implémenter : logique de modification
-      console.log('Modifier incident:', this.selectedIncident);
+      // Copier l'incident sélectionné pour l'édition
+      this.editedIncident = JSON.parse(JSON.stringify(this.selectedIncident));
+      this.editMode = true;
+    },
+    cancelEdit() {
+      // Annuler les modifications
+      this.editMode = false;
+      this.editedIncident = null;
+    },
+    async saveIncident() {
+      // Enregistrer les modifications
+      try {
+        this.loading = true;
+        const success = await updateIncident(this.editedIncident);
+        
+        if (success) {
+          // Mettre à jour l'incident dans la liste
+          const index = this.incidents.findIndex(
+            inc => inc.idIncident === this.editedIncident.idIncident
+          );
+          
+          if (index !== -1) {
+            // Mettre à jour l'incident dans la liste
+            this.incidents[index] = { ...this.editedIncident };
+            // Mettre à jour l'incident sélectionné
+            this.selectedIncident = { ...this.editedIncident };
+          }
+          
+          this.editMode = false;
+          this.editedIncident = null;
+          alert('Incident mis à jour avec succès !');
+        } else {
+          alert('Erreur lors de la mise à jour de l\'incident');
+        }
+      } catch (error) {
+        console.error('Erreur lors de la mise à jour de l\'incident:', error);
+        alert('Erreur lors de la mise à jour de l\'incident: ' + error.message);
+      } finally {
+        this.loading = false;
+      }
     },
     toggleIncidentStatus() {
       if (this.selectedIncident) {
@@ -217,7 +324,7 @@ export default {
       }
     },
     navigateIncidents(direction) {
-      if (!this.selectedIncident) return;
+      if (!this.selectedIncident || this.editMode) return;
       
       const currentIndex = this.incidents.findIndex(
         inc => inc.idIncident === this.selectedIncident.idIncident
@@ -328,15 +435,15 @@ export default {
 }
 
 .incident-marker.niveau-1 {
-  background-color: #ffc107; /* Jaune */
+  background-color: #ffc107;
 }
 
 .incident-marker.niveau-2 {
-  background-color: #fd7e14; /* Orange */
+  background-color: #fd7e14; 
 }
 
 .incident-marker.niveau-3 {
-  background-color: #dc3545; /* Rouge */
+  background-color: #dc3545; 
 }
 
 .incident-content {
@@ -466,7 +573,49 @@ export default {
   color: #333;
 }
 
-/* Actions en bas du panneau de détails */
+/* Formulaire d'édition */
+.edit-form {
+  margin-bottom: 20px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #333;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  resize: vertical;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.cancel-button {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+
 .incident-actions {
   margin-top: auto;
   display: flex;
@@ -538,5 +687,32 @@ export default {
   text-align: center;
   color: #666;
   font-style: italic;
+}
+
+.button-container {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding: 0 10px;
+}
+
+.valider-button {
+  background-color: #343a40;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.valider-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.valider-button.active {
+  background-color: #343a40;
 }
 </style>
