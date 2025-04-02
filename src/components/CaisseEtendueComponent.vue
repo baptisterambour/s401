@@ -3,12 +3,13 @@
     <div class="caisse-extended">
       <div class="caisse-extended-left">
         <CaisseComponent
-            :listeProduit="listeProduit"
+            :listeProduit="listeProduitCopy"
             :isCaisseExtended="true"
             :encaissementActive="encaissementActive"
             :montantRestant="montantRestant"
             :paiements="paiements"
             @encaisser="activerEncaissement"
+            @mise-a-jour-liste="miseAJourListeProduit"
         />
     </div>
       <div class="caisse-extended-right">
@@ -20,7 +21,10 @@
             Supprimer le client selectionné
           </button>
         </div>
-        <input type="search" placeholder="Rechercher un nom..." v-model="searchQuery" />
+        <input type="search" placeholder="Rechercher un nom..." v-model="searchQuery"
+               :disabled="paiements.length > 0 || encaissementActive"
+               :class="{ 'search-bar-disabled': paiements.length > 0 || encaissementActive }"
+        />
 
         <div class="liste-client">
           <div v-for="client in clientsFiltres" :key="client.idClient" class="client-card" @click="selectionnerClient(client)">
@@ -100,6 +104,7 @@ export default {
       montantRestant: 0,
       encaissementActive: false,
       encaissementTermine: false,
+      listeProduitCopy: [...this.listeProduit]
     };
   },
   props: {
@@ -141,6 +146,47 @@ export default {
     effacer() {
       this.montantEntre = "";
     },
+    async enregistrerTransaction() {
+      try {
+        // Enregistrez la transaction dans la base de données
+        const transactionData = {
+          dateTransaction: new Date().toISOString().split('T')[0],
+          heureTransaction: new Date().toISOString().split('T')[1].split('.')[0],
+          idClient: this.clientSelectionne?.idClient ?? null,
+          prixTotal: this.totalPrix,
+          idEmploye: 1, // TODO
+          estRemboursement: false,
+          produits: this.listeProduitCopy.map(produit => ({
+            idProduit: produit.idProduit,
+            qteAchete: produit.quantite,
+          })),
+          paiements: this.paiements.map(paiement => ({
+            modePaiement: paiement.mode,
+            montant: paiement.montant,
+          })),
+        };
+        console.log(transactionData);
+        const response = await fetch("https://linserv-info-01.campus.unice.fr/~rb306608/S401/insertTransactionCaisse.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(transactionData),
+        });
+
+        const data = await response.json();
+        console.log(data);  // Ajoutez cette ligne pour voir la réponse du serveur
+        if (data.success) {
+          console.log("Transaction enregistrée avec succès !");
+        } else {
+          console.error("Erreur lors de l'enregistrement de la transaction !");
+        }
+
+        this.encaissementTermine = true;
+      } catch (err) {
+        console.error("Erreur lors de l'enregistrement de la transaction:", err);
+      }
+    },
     validerPaiement() {
       if (!this.montantEntre || isNaN(this.montantEntre)) return;
 
@@ -158,6 +204,7 @@ export default {
 
       if (Math.abs(this.montantRestant) < 0.01) {
         this.encaissementTermine = true;
+        this.enregistrerTransaction();
       }
 
       this.modePaiement = null;
@@ -179,7 +226,7 @@ export default {
       this.montantRestant = 0;
       this.montantEntre = "";
       this.paiements = [];
-      this.$emit('retour-grid');
+      this.$emit('retour-grid', []);
     },
     async fetchClients(query = "") {
       try {
@@ -195,11 +242,14 @@ export default {
     },
     supprimerClientSelectionne() {
       this.clientSelectionne = { idClient: null, nomClient: "", prenomClient: "", telephoneClient: "", emailClient: "" };
+    },
+    miseAJourListeProduit(nouvelleListe) {
+      this.listeProduitCopy = nouvelleListe;
     }
   },
   computed: {
     totalPrix() {
-      return this.listeProduit.reduce((sum, produit) => sum + produit.prix*produit.quantite, 0);
+      return this.listeProduitCopy.reduce((sum, produit) => sum + produit.prix*produit.quantite, 0);
     },
     clientsFiltres() {
       return this.listeClient.filter(client =>
@@ -212,7 +262,7 @@ export default {
     if (this.searchQuery.trim() !== "") {
       this.fetchClients();
     }
-  }
+  },
 };
 </script>
 
@@ -367,5 +417,12 @@ export default {
 .caisse-extended .boutons button:nth-child(14) {
   background: #25A249;
   grid-column: 3;
+}
+
+.caisse-extended .search-bar-disabled {
+  background-color: #f0f0f0;
+  color: #a0a0a0;
+  cursor: not-allowed;
+  border: 1px solid #ccc;
 }
 </style>

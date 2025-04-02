@@ -24,7 +24,6 @@
       <div class="total">
         <div class="totaux">
           <label>Prix total : {{ totalPrix.toFixed(2) }}€</label>
-          <label>Eligible TR : {{ totalEligibleTR.toFixed(2) }}€</label>
 
           <div v-if="encaissementActive">
             <label class="reste">Reste à payer : {{ montantRestant.toFixed(2) }}€</label>
@@ -81,9 +80,10 @@ export default {
       const data = await response.json();
       console.log(data);
       this.produitsDisponibles = data.map(produit => ({
+        idProduit: produit.idProduit,
         nomProduit: produit.nomProduit,
         codeProduit: produit.codeProduit,
-        prix: produit.prix
+        prix: produit.prix,
       }));
 
       console.log("Produits disponibles :", this.produitsDisponibles);
@@ -95,11 +95,6 @@ export default {
     totalPrix() {
       return this.produitsLocaux.reduce((sum, produit) => sum + produit.prix * produit.quantite, 0);
     },
-    totalEligibleTR() {
-      return this.produitsLocaux
-          .filter(produit => produit.prix < 20)
-          .reduce((sum, produit) => sum + produit.prix, 0);
-    }
   },
   methods: {
     rechercherProduit() {
@@ -122,7 +117,7 @@ export default {
       if (indexProduit !== -1) {
         this.produitsLocaux[indexProduit].quantite++;
       } else {
-        this.produitsLocaux.push({ ...produit, quantite: 1 });
+        this.produitsLocaux.push({ ...produit, quantite: 1, idProduit: produit.idProduit });
       }
 
       this.$emit("mise-a-jour-liste", this.produitsLocaux);

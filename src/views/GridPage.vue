@@ -41,7 +41,7 @@ const currentLayout = ref(layouts.default);
 const listeProduit = ref([]);
 
 const miseAJourListeProduit = (nouvelleListe: any[]) => {
-  listeProduit.value = [...nouvelleListe]; // Forcer une mise à jour réactive en clonant le tableau
+  listeProduit.value = [...nouvelleListe];
 };
 
 const retirerProduit = (index: number) => {
@@ -52,7 +52,8 @@ const ouvrirGrandeCaisse = () => {
   currentLayout.value = layouts.caisseEtendueLayout;
 };
 
-const revenirAuGrid = () => {
+const revenirAuGrid = (nouvelleListe: any[]) => {
+  listeProduit.value = [...nouvelleListe];
   currentLayout.value = layouts.default;
 };
 </script>
