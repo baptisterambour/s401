@@ -23,7 +23,8 @@
               :key="incident.idIncident" 
               class="incident-item"
               :class="{
-                'selected': selectedIncident && selectedIncident.idIncident === incident.idIncident
+                'selected': selectedIncident && selectedIncident.idIncident === incident.idIncident,
+                'resolved': incident.status
               }"
               @click="selectIncident(incident)"
             >
@@ -167,7 +168,52 @@ export default {
     },
     toggleIncidentStatus() {
       if (this.selectedIncident) {
-        this.selectedIncident.status = !this.selectedIncident.status;
+        // Inverser le statut localement
+        const newStatus = !this.selectedIncident.status;
+        
+        // Préparer les données pour l'API
+        const data = {
+          idIncident: this.selectedIncident.idIncident,
+          status: newStatus ? 1 : 0
+        };
+        
+        // Envoyer la requête à l'API
+        fetch('https://linserv-info-01/~rl303414/S401/updateIncidentStatus.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          console.log('Réponse du serveur:', data);
+          
+          // Mettre à jour le statut dans l'interface
+          this.selectedIncident.status = newStatus;
+          
+          // Si l'incident a été résolu, mettre à jour les autres champs si nécessaires
+          if (newStatus && data.incident) {
+            this.selectedIncident.dateSolution = data.incident.dateSolution;
+            this.selectedIncident.heureSolution = data.incident.heureSolution;
+          }
+          
+          // Mettre également à jour l'incident dans la liste des incidents
+          const index = this.incidents.findIndex(inc => inc.idIncident === this.selectedIncident.idIncident);
+          if (index !== -1) {
+            this.incidents[index].status = newStatus;
+          }
+        })
+        .catch(error => {
+          console.error('Erreur lors de la mise à jour du statut de l\'incident:', error);
+          // Revenir à l'état précédent en cas d'erreur
+          this.selectedIncident.status = !newStatus;
+        });
       }
     },
     navigateIncidents(direction) {
@@ -252,12 +298,13 @@ export default {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 15px;
+  padding: 15px 15px 15px 35px;
   background-color: #ffffff;
-  border-radius: 4px;
+  border-radius: 8px;
   cursor: pointer;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e9ecef;
 }
 
 .incident-item.selected {
@@ -265,26 +312,31 @@ export default {
   background-color: #f0f0f0;
 }
 
+.incident-item.resolved {
+  background-color: #d4edda;
+  border-color: #c3e6cb;
+}
+
 .incident-marker {
   position: absolute;
-  left: -10px;
+  left: 8px;
   top: 15px;
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
   transform: rotate(45deg);
 }
 
 .incident-marker.niveau-1 {
-  background-color: #FFD700; /* Jaune */
+  background-color: #ffc107; /* Jaune */
 }
 
 .incident-marker.niveau-2 {
-  background-color: #FF8C00; /* Orange */
+  background-color: #fd7e14; /* Orange */
 }
 
 .incident-marker.niveau-3 {
-  background-color: #FF0000; /* Rouge */
+  background-color: #dc3545; /* Rouge */
 }
 
 .incident-content {
@@ -307,13 +359,14 @@ export default {
 }
 
 .incident-status {
-  font-size: 0.8rem;
-  color: #FF4D4D;
+  font-size: 0.9rem;
+  color: #6c757d;
   display: block;
+  font-weight: bold;
 }
 
 .incident-status.resolved {
-  color: #48B748;
+  color: #28a745;
 }
 
 .incident-time {
@@ -380,9 +433,9 @@ export default {
   background-color: #343a40;
   color: white;
   border: none;
-  border-radius: 3px;
-  padding: 3px 8px;
-  font-size: 0.85rem;
+  border-radius: 5px;
+  padding: 5px 10px;
+  font-size: 0.9rem;
   cursor: pointer;
   display: inline-block;
   font-weight: normal;

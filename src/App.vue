@@ -30,6 +30,24 @@ export default {
   methods: {
     toggleStoreStatus() {
       this.isStationOpen = !this.isStationOpen; 
+      
+      // Appel à l'API pour mettre à jour le statut des pompes
+      fetch('https://linserv-info-01/~rl303414/S401/updatePompesStatus.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          etat: this.isStationOpen ? 1 : 0
+        }),
+      })
+      .then(response => response.json())
+      .then(data => {
+        console.log('Réponse du serveur:', data);
+      })
+      .catch(error => {
+        console.error('Erreur lors de la mise à jour des pompes:', error);
+      });
     }
   }
 };

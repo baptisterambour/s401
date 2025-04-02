@@ -7,23 +7,22 @@
             v-for="incident in incidents"
             :key="incident.idIncident"
             class="incident"
-            :style="{
-            backgroundColor: incident.status ? 'var(--accent-green-light)' : ''
-          }"
+            :class="{ 'resolved': incident.status }"
         >
           <div class="incident-header">
             <div class="etat"
-                 :style="{
-                backgroundColor: incident.niveauIncident === 3 ? 'var(--accent-red)' : incident.niveauIncident === 2 ? 'var(--accent-orange)' : 'var(--accent-yellow)',
-                transform: 'rotate(45deg)'
-              }"
+                 :class="{
+                   'niveau-3': incident.niveauIncident === 3,
+                   'niveau-2': incident.niveauIncident === 2,
+                   'niveau-1': incident.niveauIncident === 1
+                 }"
             ></div>
             <span class="incident-name">{{ incident.intitule }}</span>
           </div>
 
-          <span class="incident-status" :style="{
-            color: incident.status ? 'var(--accent-green)' : ''
-          }">{{ incident.status ? 'Résolu' : 'Non résolu' }}</span>
+          <span class="incident-status" :class="{ 'resolved': incident.status }">
+            {{ incident.status ? 'Résolu' : 'Non résolu' }}
+          </span>
         </div>
 
         <div v-if="incidents.length === 0 && !loading" class="no-incidents">
@@ -123,10 +122,17 @@ export default {
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
-  padding: 10px;
-  border: 2px solid var(--base-400);
+  padding: 10px 10px 10px 10px;
+  border: 1px solid #e9ecef;
   border-radius: 8px;
-  background-color: var(--primary-color);
+  background-color: #ffffff;
+  margin-bottom: 8px;
+}
+
+/* Fond vert clair pour les incidents résolus */
+.liste-incident .incident.resolved {
+  background-color: #d4edda;
+  border-color: #c3e6cb;
 }
 
 .liste-incident .incident-header {
@@ -137,17 +143,32 @@ export default {
 }
 
 .liste-incident .etat {
-  width: 15px;
-  height: 15px;
+  width: 12px;
+  height: 12px;
   border-radius: 3px;
-  transform-origin: center center;
+  transform: rotate(45deg);
   flex-shrink: 0;
+  margin-right: 12px;
+  margin-left: 12px;
   margin-top: 3px;
+}
+
+/* Style pour les marqueurs d'incident selon leur niveau */
+.liste-incident .etat.niveau-1 {
+  background-color: #ffc107; /* Jaune */
+}
+
+.liste-incident .etat.niveau-2 {
+  background-color: #fd7e14; /* Orange */
+}
+
+.liste-incident .etat.niveau-3 {
+  background-color: #dc3545; /* Rouge */
 }
 
 .liste-incident .incident-name {
   font-weight: bold;
-  font-size: 14px;
+  font-size: 16px;
   word-break: break-word;
   white-space: normal;
   overflow-wrap: break-word;
@@ -156,11 +177,17 @@ export default {
 }
 
 .liste-incident .incident-status {
-  font-size: 12px;
-  color: var(--base-800);
+  font-size: 14px;
+  color: #6c757d; /* Gris */
   margin-top: 10px;
   white-space: nowrap;
   display: inline-block;
+  font-weight: bold;
+}
+
+/* Couleur du statut "Résolu" */
+.liste-incident .incident-status.resolved {
+  color: #28a745; /* Vert */
 }
 
 .no-incidents, .loading-incidents {
@@ -168,5 +195,11 @@ export default {
   padding: 15px;
   color: var(--base-800);
   font-style: italic;
+}
+
+.liste-incident .info {
+  display: flex;
+  align-items: center;
+  width: 100%;
 }
 </style>
