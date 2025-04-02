@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import CaisseComponent from "@/components/CaisseComponent.vue";
 import ListePompeComponent from "@/components/ListePompeComponent.vue";
 import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
