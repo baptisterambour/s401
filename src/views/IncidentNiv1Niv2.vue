@@ -13,32 +13,42 @@
         </div>
         
         <div class="incidents-list">
-          <div 
-            v-for="incident in incidents" 
-            :key="incident.idIncident" 
-            class="incident-item"
-            :class="{
-              'selected': selectedIncident && selectedIncident.idIncident === incident.idIncident
-            }"
-            @click="selectIncident(incident)"
-          >
-            <div 
-              class="incident-marker" 
-              :class="{
-                'niveau-1': incident.niveauIncident === 1,
-                'niveau-2': incident.niveauIncident === 2,
-                'niveau-3': incident.niveauIncident === 3
-              }"
-            ></div>
-            <div class="incident-content">
-              <div class="incident-title">{{ incident.intitule }}</div>
-              <div class="incident-date">{{ formatDate(incident.date) }}</div>
-              <div class="incident-status" :class="{'resolved': incident.status}">
-                {{ incident.status ? 'Résolu' : 'Non résolu' }}
-              </div>
-            </div>
-            <div class="incident-time">{{ getTimeAgo(incident.date, incident.heure) }}</div>
+          <div v-if="loading" class="list-loading-indicator">
+            Chargement des incidents...
           </div>
+          
+          <template v-else>
+            <div 
+              v-for="incident in incidents" 
+              :key="incident.idIncident" 
+              class="incident-item"
+              :class="{
+                'selected': selectedIncident && selectedIncident.idIncident === incident.idIncident
+              }"
+              @click="selectIncident(incident)"
+            >
+              <div 
+                class="incident-marker" 
+                :class="{
+                  'niveau-1': incident.niveauIncident === 1,
+                  'niveau-2': incident.niveauIncident === 2,
+                  'niveau-3': incident.niveauIncident === 3
+                }"
+              ></div>
+              <div class="incident-content">
+                <div class="incident-title">{{ incident.intitule }}</div>
+                <div class="incident-date">{{ formatDate(incident.date) }}</div>
+                <div class="incident-status" :class="{'resolved': incident.status}">
+                  {{ incident.status ? 'Résolu' : 'Non résolu' }}
+                </div>
+              </div>
+              <div class="incident-time">{{ getTimeAgo(incident.date, incident.heure) }}</div>
+            </div>
+            
+            <div v-if="incidents.length === 0" class="no-incidents-message">
+              Aucun incident signalé
+            </div>
+          </template>
         </div>
       </div>
 
@@ -99,6 +109,11 @@
             <button @click="navigateIncidents(-1)" class="nav-button">&lt;</button>
             <button @click="navigateIncidents(1)" class="nav-button">&gt;</button>
           </div>
+        </div>
+      </div>
+      <div v-else class="incident-details-panel empty-state">
+        <div class="select-incident-message">
+          <p>Sélectionnez un incident pour visualiser les détails</p>
         </div>
       </div>
     </div>
@@ -435,5 +450,40 @@ export default {
   border-radius: 4px;
   cursor: pointer;
   font-weight: bold;
+}
+
+.no-incidents-message {
+  text-align: center;
+  padding: 30px 0;
+  color: #666;
+  font-style: italic;
+  font-size: 1.1rem;
+  margin: 20px auto;
+  background-color: #f5f5f5;
+  border-radius: 6px;
+  border: 1px dashed #ccc;
+  width: 90%;
+}
+
+.list-loading-indicator {
+  text-align: center;
+  padding: 20px 0;
+  color: #343a40;
+  font-style: italic;
+}
+
+/* Message affiché lorsqu'aucun incident n'est sélectionné */
+.empty-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  padding: 20px;
+}
+
+.select-incident-message {
+  text-align: center;
+  color: #666;
+  font-style: italic;
 }
 </style>

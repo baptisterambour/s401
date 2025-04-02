@@ -30,8 +30,8 @@ export default {
   methods: {
     toggleStoreStatus() {
       this.isStationOpen = !this.isStationOpen; 
-    },
-  },
+    }
+  }
 };
 </script>
 
@@ -92,5 +92,4 @@ span {
   border-radius: 50%;
   margin-right: 8px; 
 }
-
 </style>
