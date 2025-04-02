@@ -172,7 +172,7 @@ export default {
   },
   computed: {
     totalPrix() {
-      return this.listeProduit.reduce((sum, produit) => sum + produit.prix, 0);
+      return this.listeProduit.reduce((sum, produit) => sum + produit.prix*produit.quantite, 0);
     }
   }
 };

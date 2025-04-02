@@ -3,14 +3,14 @@
     <div class="caisse">
       <div class="liste-produit">
         <div v-for="(produit, index) in listeProduit" :key="index" class="produit">
-          <span class="nom">{{ produit.nomProduit }}</span>
-          <span class="prix">{{ produit.prix.toFixed(2) }}€</span>
+          <span class="nom">{{ produit.nomProduit }} x{{produit.quantite}}</span>
+          <span class="prix">{{ produit.prix.toFixed(2)*produit.quantite }}€</span>
           <button v-if="!encaissementActive" @click="$emit('retirer-produit', index)" class="retirer">Retirer</button>
         </div>
       </div>
 
       <div class="search">
-        <input type="search" placeholder="Search" class="search-bar"/>
+        <input type="search" placeholder="Search" class="search-bar" v-model="searchQuery" @keyup.enter="rechercherProduit"/>
       </div>
 
       <div class="total">
@@ -42,30 +42,85 @@ export default {
   props: {
     listeProduit: {
       type: Array,
-      default: () => []
+      required: false
     },
-    isCaisseExtended: {
-      type: Boolean,
-      default: false
-    },
-    encaissementActive: {
-      type: Boolean,
-      default: false
-    },
+    isCaisseExtended: Boolean,
+    encaissementActive: Boolean,
     montantRestant: Number,
     paiements: {
       type: Array,
       default: () => []
     }
   },
+  data() {
+    return {
+      searchQuery: "",
+      produitsDisponibles: [], // Liste des produits disponibles (chargée depuis l'API)
+      produitsLocaux: [...this.listeProduit] // Copie locale de la listeProduit
+    };
+  },
+  watch: {
+    listeProduit: {
+      handler(newValue) {
+        this.produitsLocaux = [...newValue]; // Met à jour la copie locale si la prop change
+      },
+      deep: true
+    }
+  },
+  async mounted() {
+    try {
+      const response = await fetch("https://linserv-info-01/~rb306608/S401/fetchProduitCaisse.php");
+      const data = await response.json();
+      console.log(data);
+      this.produitsDisponibles = data.map(produit => ({
+        nomProduit: produit.nomProduit,
+        codeProduit: produit.codeProduit,
+        prix: produit.prix
+      }));
+
+      console.log("Produits disponibles :", this.produitsDisponibles);
+    } catch (err) {
+      console.error("Erreur lors de la récupération des produits:", err);
+    }
+  },
   computed: {
     totalPrix() {
-      return this.listeProduit.reduce((sum, produit) => sum + produit.prix, 0);
+      return this.produitsLocaux.reduce((sum, produit) => sum + produit.prix * produit.quantite, 0);
     },
     totalEligibleTR() {
-      return this.listeProduit
+      return this.produitsLocaux
           .filter(produit => produit.prix < 20)
           .reduce((sum, produit) => sum + produit.prix, 0);
+    }
+  },
+  methods: {
+    rechercherProduit() {
+      const produitTrouve = this.produitsDisponibles.find(produit =>
+          produit.nomProduit.toLowerCase().includes(this.searchQuery.toLowerCase())
+      );
+
+      if (produitTrouve) {
+        this.ajouterOuMettreAJourProduit(produitTrouve);
+      } else {
+        console.warn("Produit non trouvé !");
+      }
+
+      this.searchQuery = ""; // Réinitialise la barre de recherche après ajout
+    },
+
+    ajouterOuMettreAJourProduit(produit) {
+      const indexProduit = this.produitsLocaux.findIndex(p => p.codeProduit === produit.codeProduit);
+
+      if (indexProduit !== -1) {
+        // Le produit existe déjà, on met à jour la quantité dans la copie locale
+        this.produitsLocaux[indexProduit].quantite++;
+      } else {
+        // Nouveau produit, on l'ajoute avec une quantité initiale de 1
+        this.produitsLocaux.push({ ...produit, quantite: 1 });
+      }
+
+      // Émet un événement pour mettre à jour la listeProduit dans le parent
+      this.$emit("mise-a-jour-liste", this.produitsLocaux);
     }
   }
 };
