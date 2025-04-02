@@ -35,25 +35,24 @@ function login() {
                 if ($mdp == $user['motDePasse']) {
                     // Retourner une réponse JSON avec l'ID et le rôle de l'utilisateur (idEmploye et estGerant)
                     echo json_encode([
-                        'success' => true,
                         'idEmploye' => $user['idEmploye'],
                         'estGerant' => $user['estGerant']
                     ]);
                     exit; // Arrêter l'exécution après avoir envoyé la réponse JSON
                 } else {
-                    echo json_encode(['success' => false, 'error' => 'Identifiant ou mot de passe incorrect']);
+                    echo json_encode(['error' => 'Identifiant ou mot de passe incorrect']);
                     exit; // Arrêter l'exécution après avoir envoyé la réponse
                 }
             } else {
-                echo json_encode(['success' => false, 'error' => 'Identifiant ou mot de passe incorrect']);
+                echo json_encode(['error' => 'Identifiant ou mot de passe incorrect']);
                 exit; // Arrêter l'exécution après avoir envoyé la réponse
             }
         } else {
-            echo json_encode(['success' => false, 'error' => 'Identifiant ou mot de passe manquant']);
+            echo json_encode(['error' => 'Identifiant ou mot de passe manquant']);
             exit; // Arrêter l'exécution après avoir envoyé la réponse
         }
     } else {
-        echo json_encode(['success' => false, 'error' => 'Méthode incorrecte ou paramètres manquants']);
+        echo json_encode(['error' => 'Méthode incorrecte ou paramètres manquants']);
         exit; // Arrêter l'exécution après avoir envoyé la réponse
     }
 }
