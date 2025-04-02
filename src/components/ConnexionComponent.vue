@@ -1,32 +1,99 @@
 <template>
   <div>
-    <input type="text" v-model="identifiant" placeholder="Identifiant" required/>
-    <input type="password" v-model="mdp" placeholder="Mot de passe" required/>
+    <input type="text" v-model="identifiant" placeholder="Identifiant" required />
+    <input type="password" v-model="mdp" placeholder="Mot de passe" required />
 
     <button @click="afficherLogin">Se connecter</button>
   </div>
 </template>
 
+
 <script setup lang="ts">
-import { useRouter } from "vue-router";
+import { useRouter } from 'vue-router';
 import { ref } from 'vue';
 
+// Déclaration des variables réactives avec des types explicites
 const identifiant = ref<string | null>(null);
 const mdp = ref<string | null>(null);
+const isGerant = ref<number | null>(null);
 
 const router = useRouter();
 
-const afficherLogin = () => {
-  console.log(identifiant.value + " " + mdp.value);
-  if((identifiant.value !== null && mdp.value !== null) && (identifiant.value !== "" && mdp.value !== "")) {
-    // TODO récupérer le type (isGerant boolean)
-    const userData = {identifiant : identifiant, mdp : mdp};
-    localStorage.setItem("user",userData);
-    router.push("/grid");
+// Fonction pour afficher les informations de connexion
+const afficherLogin = async () => {
+  // Vérifie que les valeurs identifiant et mdp ne sont pas nulles ou vides
+  if ((identifiant.value !== null && mdp.value !== null) && (identifiant.value !== "" && mdp.value !== "")) {
+    // Appeler la fonction pour vérifier l'utilisateur avec les informations saisies
+    const isValidUser = await connectAndQuery(identifiant.value, mdp.value);
+
+    // Si l'utilisateur est valide, on procède à l'enregistrement et à la redirection
+    if (isValidUser) {
+      const userData = {
+        identifiant: identifiant.value,
+        mdp: mdp.value,
+        isGerant: isGerant.value
+      };
+
+      // Stocke l'objet userData dans le localStorage (il faut le convertir en string)
+      localStorage.setItem('user', JSON.stringify(userData));
+
+      // Logique de redirection en fonction du rôle de l'utilisateur
+      if (isGerant.value === 1) {
+        router.push('/gerant');
+      } else {
+        router.push('/grid');
+      }
+    } else {
+      console.log("probleme car connectAndQuery marche pas")
+      console.error("Identifiant ou mot de passe incorrect");
+    }
+  } else {
+    console.error("Identifiant ou mot de passe manquant");
   }
+};
+const connectAndQuery = async (identifiant: string, mdp: string): Promise<boolean> => {
+  try {
+    const response = await fetch('https://linserv-info-01/~lt305227/S401/login.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({
+        username: identifiant,
+        password: mdp,
+      }),
+    });
 
+    // Assurez-vous que la réponse est bien au format JSON
+    const data = await response.text(); // Récupérer la réponse sous forme de texte brut
+    console.log("Réponse brute de l'API:", data);
 
-}
+    // Essayez de parser la réponse uniquement si elle semble être du JSON
+    try {
+      const jsonData = JSON.parse(data);  // Parse explicitement la réponse JSON
+      console.log("Réponse JSON analysée:", jsonData);
+
+      // Vérifier si on a l'idEmploye et estGerant dans la réponse
+      if (jsonData.idEmploye && jsonData.estGerant !== undefined) {
+        isGerant.value = jsonData.estGerant;
+        return true;  // L'utilisateur est valide
+      } else if (jsonData.error) {
+        console.error("Erreur d'authentification:", jsonData.error);
+        return false;
+      } else {
+        console.error("Format de réponse incorrect");
+        return false;
+      }
+    } catch (error) {
+      console.error("Erreur lors du parsing JSON:", error);
+      return false;
+    }
+
+  } catch (error) {
+    console.error("Erreur lors de l'appel API:", error);
+    return false;
+  }
+};
 
 
 
