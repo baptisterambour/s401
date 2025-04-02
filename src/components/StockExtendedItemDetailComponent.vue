@@ -7,15 +7,15 @@
         <div id="stock-extended-detail-horizontal-info-container">
           <div id="stock-extended-detail-unity">
             <p>Stock</p>
-            <p>{{ data.qteEnStock }}</p>
+            <p>{{ data.qteEnStock }}{{ data.unite !== 'unite' ? ' ' + data.unite : '' }}</p>
           </div>
           <div id="stock-extended-detail-price">
             <p>Prix de vente</p>
-            <p>{{ data.prix }}</p>
+            <p>{{ data.prix +"€"}}{{ data.unite !== 'unite' ? '/' + data.unite : '' }}</p>
           </div>
           <div id="stock-extended-detail-price-buy">
             <p>Prix achat</p>
-            <p>{{ data.prix_achat }}</p>
+            <p>{{ data.prixAchat+"€" }}{{ data.unite !== 'unite' ? '/' + data.unite : '' }}</p>
           </div>
         </div>
 
@@ -30,19 +30,18 @@
   </div>
 </template>
 
-<script>
-export default {
-  name: "StockExtendedItemDetailComponent",
-  props: {
-    data: Object
-  }
-}
+<script setup>
+import { defineProps } from 'vue';
+
+defineProps({
+  data: Object
+})
 </script>
 
 <style scoped>
 #stock-extended-detail-parent-container {
   flex: 1;
-  background-color: lightcoral;
+  background-color: #EDF0F7;
   display: flex;
   padding-left: 20px;
   flex-direction: column;
@@ -54,5 +53,12 @@ export default {
   flex-direction: row;
   gap:50px;
 
+}
+
+#stock-extended-detail-container {
+  background: #FFFFFF;
+  border-radius: 10px;
+  padding:5px;
+  height: 100%;
 }
 </style>

@@ -5,25 +5,17 @@
   </GridItem>
 </template>
 
-<script>
+<script setup>
+import { ref } from 'vue';
 import StockExtendedItemListComponent from "@/components/StockExtendedItemListComponent.vue";
 import StockExtendedItemDetailComponent from "@/components/StockExtendedItemDetailComponent.vue";
 import GridItem from "@/components/GridItem.vue";
 
-export default {
-  components: {GridItem, StockExtendedItemDetailComponent, StockExtendedItemListComponent },
-  name: "StockExtendedComponent",
-  data() {
-    return {
-      selectedData: null
-    }
-  },
-  methods: {
-    handleSelect(data) {
-      this.selectedData = data // Met à jour les infos envoyées à B
-    }
-  }
-}
+const selectedData = ref(null);
+
+const handleSelect = (data) => {
+  selectedData.value = data;
+};
 </script>
 
 <style scoped>

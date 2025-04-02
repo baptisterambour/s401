@@ -20,41 +20,37 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { ref, onMounted, defineEmits } from 'vue';
 import StockExtendedItemListContentComponent from "@/components/StockExtendedItemListContentComponent.vue";
 
-export default {
-  name: "StockExtendedItemListComponent",
-  components: {StockExtendedItemListContentComponent},
-  data() {
-    return {
-      items: [],
-      loading: true,
-      error: null,
-    }
-  },
-  async mounted() {
-    try {
-      const response = await fetch("https://linserv-info-01/~pk203743/S401/fetchProduits.php");
-      this.items = await response.json();
-      console.log(this.items);
-    } catch (err) {
-      this.error = err.message;
-    } finally {
-      this.loading = false;
-    }
-  }, methods: {
-    sendData(item) {
-      this.$emit("select", item) // Émet les données de l'élément sélectionné
-    }
+const items = ref([]);
+const loading = ref(true);
+const error = ref(null);
+
+const emit = defineEmits(['select']);
+
+const sendData = (item) => {
+  emit("select", item);
+};
+
+onMounted(async () => {
+  try {
+    const response = await fetch("https://linserv-info-01.campus.unice.fr/~pk203743/S401/fetchProduits.php");
+    items.value = await response.json();
+    console.log(items.value);
+  } catch (err) {
+    error.value = err.message;
+  } finally {
+    loading.value = false;
   }
-}
+});
 </script>
 
 <style scoped>
 #stock-extended-list-container {
   flex: 1;
-  background-color: lightblue;
+  background-color: #EDF0F7;
   padding: 10px;
   border: 2px solid black;
 }

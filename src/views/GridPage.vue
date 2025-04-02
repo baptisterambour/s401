@@ -9,7 +9,7 @@
           :listeProduit="listeProduit"
       @retirer-produit="retirerProduit"
       @valider-achat="ouvrirGrandeCaisse"
-      @click="handleClick(item.type.name)"
+      @page-extend-stock="ouvrirStock"
       />
   </div>
 </template>
@@ -62,15 +62,10 @@ const ouvrirGrandeCaisse = () => {
   currentLayout.value = layouts.expandedA;
 };
 
-const handleClick = (content: string) => {
-  console.log("clique sur " + content)
-  if (content === 'StocksComponent') {
-    currentLayout.value = layouts.stocksExtended;
-  } else {
-    if(!content.startsWith("StockExtended"))
-      currentLayout.value = layouts.default;
-  }
-};
+const ouvrirStock = () => {
+  currentLayout.value = layouts.stocksExtended;
+}
+
 </script>
 
 <style scoped>
