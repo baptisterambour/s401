@@ -24,7 +24,7 @@ const routes: Array<RouteRecordRaw> = [
   },{
     path: '/gerant',
     name: 'Gerant',
-    component: EmpGerantComponent,
+    component: GridPage,
     beforeEnter: (to, from, next) => {
       if (localStorage.getItem('user')) {
         next();
