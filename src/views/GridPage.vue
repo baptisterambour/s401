@@ -9,7 +9,6 @@
           :listeProduit="listeProduit"
       @retirer-produit="retirerProduit"
       @valider-achat="ouvrirGrandeCaisse"
-      @click="handleClick(item.content)"
       />
   </div>
 </template>
@@ -77,13 +76,6 @@ const ouvrirGrandeCaisse = () => {
   currentLayout.value = layouts.expandedA;
 };
 
-const handleClick = (content: string) => {
-  if (content === 'A') {
-    currentLayout.value = layouts.expandedA;
-  } else {
-    currentLayout.value = layouts.default;
-  }
-};
 </script>
 
 <style scoped>
