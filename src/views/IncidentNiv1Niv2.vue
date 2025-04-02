@@ -54,12 +54,11 @@
               ></div>
               <div class="incident-content">
                 <div class="incident-title">{{ incident.intitule }}</div>
-                <div class="incident-date">{{ formatDate(incident.date) }}</div>
                 <div class="incident-status" :class="{'resolved': incident.status}">
                   {{ incident.status ? 'Résolu' : 'Non résolu' }}
                 </div>
               </div>
-              <div class="incident-time">{{ getTimeAgo(incident.date, incident.heure) }}</div>
+              <div class="incident-time">{{ formatTime(incident.heure) }}</div>
             </div>
             
             <div v-if="incidents.length === 0" class="no-incidents-message">
@@ -83,10 +82,12 @@
       <!-- Panneau de droite : Détails de l'incident -->
       <div v-if="selectedIncident" class="incident-details-panel">
         <div class="incident-details-header">
-          <h2>{{ selectedIncident.intitule }}</h2>
-          <span class="incident-timestamp">
-            Signalé il y a {{ getTimeAgo(selectedIncident.date, selectedIncident.heure) }}
-          </span>
+          <div class="header-row">
+            <h2>{{ selectedIncident.intitule }}</h2>
+            <span class="incident-timestamp">
+              Signalé il y a {{ getTimeAgo(selectedIncident.date, selectedIncident.heure) }}
+            </span>
+          </div>
         </div>
 
         <!-- Table d'information -->
@@ -260,14 +261,22 @@ export default {
       });
     },
     getTimeAgo(date, time) {
-      const dateObj = new Date(`${date}T${time}`);
       const now = new Date();
-      const diffMinutes = Math.floor((now.getTime() - dateObj.getTime()) / (1000 * 60));
-      
-      if (diffMinutes < 60) {
-        return `${diffMinutes} min`;
+      const incidentDate = new Date(`${date}T${time}`);
+      const diffInMinutes = Math.floor((now.getTime() - incidentDate.getTime()) / (1000 * 60));
+      const diffInHours = Math.floor(diffInMinutes / 60);
+      const diffInDays = Math.floor(diffInHours / 24);
+
+      const remainingHours = diffInHours % 24;
+      const remainingMinutes = diffInMinutes % 60;
+
+      if (diffInDays > 0) {
+        return `${diffInDays}j ${remainingHours}h ${remainingMinutes}min`;
+      } else if (diffInHours > 0) {
+        return `${diffInHours}h ${remainingMinutes}min`;
+      } else {
+        return `${Math.abs(diffInMinutes)}min`;
       }
-      return `${Math.floor(diffMinutes / 60)} h`;
     },
     modifyIncident() {
       // Copier l'incident sélectionné pour l'édition
@@ -393,6 +402,10 @@ export default {
     applyFilter(filterType) {
       this.currentFilter = filterType;
       this.showFilterMenu = false;
+    },
+    formatTime(time) {
+      if (!time) return '';
+      return time.split(':').slice(0, 2).join(':');
     }
   },
   mounted() {
@@ -533,16 +546,8 @@ export default {
 }
 
 .incident-title {
-  font-weight: bold;
+  font-weight: 500;
   margin-bottom: 4px;
-  display: block;
-}
-
-.incident-date {
-  color: #888;
-  font-size: 0.8rem;
-  margin-bottom: 4px;
-  display: block;
 }
 
 .incident-status {
@@ -560,7 +565,8 @@ export default {
   color: #888;
   font-size: 0.8rem;
   text-align: right;
-  margin-top: 5px;
+  margin-left: auto;
+  padding-left: 10px;
 }
 
 /* Panneau de droite : détails de l'incident */
@@ -575,21 +581,27 @@ export default {
 }
 
 .incident-details-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 
-.incident-details-header h2 {
+.header-row {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 450px;
+  margin-bottom: 20px;
+}
+
+.header-row h2 {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: bold;
+  font-size: 1.2rem;
+  color: #2D3648;
 }
 
 .incident-timestamp {
-  color: #666;
-  text-align: right;
+  font-size: 0.85rem;
+  color: #6c757d;
+  white-space: nowrap;
 }
 
 /* Table d'informations (Créé par, ID, Statut, Le) */
