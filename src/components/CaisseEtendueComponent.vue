@@ -10,17 +10,23 @@
             :paiements="paiements"
             @encaisser="activerEncaissement"
         />
-      </div>
+    </div>
       <div class="caisse-extended-right">
-        <label>Nom client : {{ clientSelectionne.nomClient }}</label>
-        <label>Id client : {{ clientSelectionne.idClient }}</label>
-        <input type="search" placeholder="Rechercher un client..." />
+        <div class="client-info">
+          <label>Nom client : {{ clientSelectionne.nomClient }} {{ clientSelectionne.prenomClient }}</label>
+          <label>Id client : {{ clientSelectionne.idClient }}</label>
+
+          <button v-if="clientSelectionne.idClient" @click="supprimerClientSelectionne" class="btn-supprimer">
+            Supprimer le client selectionné
+          </button>
+        </div>
+        <input type="search" placeholder="Rechercher un nom..." v-model="searchQuery" />
 
         <div class="liste-client">
-          <div v-for="client in listeClient" :key="client.idClient" class="client-card">
+          <div v-for="client in clientsFiltres" :key="client.idClient" class="client-card" @click="selectionnerClient(client)">
             <div class="client-column">
               <span class="client-header">CLIENT</span>
-              <span class="client-value">{{ client.nomClient }}</span>
+              <span class="client-value">{{ client.nomClient }} {{ client.prenomClient }}</span>
             </div>
             <div class="client-column">
               <span class="client-header">ID</span>
@@ -28,11 +34,11 @@
             </div>
             <div class="client-column">
               <span class="client-header">TÉLÉPHONE</span>
-              <span class="client-value">{{ client.telephone }}</span>
+              <span class="client-value">{{ client.telephoneClient ? client.telephoneClient : 'Non renseigné' }}</span>
             </div>
             <div class="client-column">
               <span class="client-header">EMAIL</span>
-              <span class="client-value">{{ client.mail }}</span>
+              <span class="client-value">{{ client.emailClient ? client.emailClient : 'Non renseigné' }}</span>
             </div>
           </div>
         </div>
@@ -85,15 +91,9 @@ export default {
   components: { CaisseComponent, GridItem },
   data() {
     return {
-      clientSelectionne: { idClient: 1, nomClient: "Jean Dupont", telephone: "0612345678", mail: "jean.dupont@email.com" },
-      listeClient: [
-        { idClient: 1, nomClient: "Jean Dupont", telephone: "0612345678", mail: "jean.dupont@email.com" },
-        { idClient: 2, nomClient: "Sophie Martin", telephone: "0698765432", mail: "sophie.martin@email.com" },
-        { idClient: 3, nomClient: "Paul Durand", telephone: "0678456123", mail: "paul.durand@email.com" },
-        { idClient: 4, nomClient: "Emma Bernard", telephone: "0654321987", mail: "emma.bernard@email.com" },
-        { idClient: 5, nomClient: "Lucas Moreau", telephone: "0687654321", mail: "lucas.moreau@email.com" },
-        { idClient: 6, nomClient: "Camille Lefevre", telephone: "0632145678", mail: "camille.lefevre@email.com" }
-      ],
+      searchQuery: "",
+      clientSelectionne: { idClient: null, nomClient: "", prenomClient: "", telephoneClient: "", emailClient: "" },
+      listeClient: [],
       modePaiement: null,
       montantEntre: "",
       paiements: [],
@@ -106,6 +106,18 @@ export default {
     listeProduit: {
       type: Array,
       default: () => []
+    }
+  },
+  watch: {
+    searchQuery: {
+      handler(newQuery) {
+        if (newQuery.trim() === "") {
+          this.listeClient = [];
+        } else {
+          this.fetchClients(newQuery);
+        }
+      },
+      immediate: true
     }
   },
   methods: {
@@ -168,11 +180,37 @@ export default {
       this.montantEntre = "";
       this.paiements = [];
       this.$emit('retour-grid');
+    },
+    async fetchClients(query = "") {
+      try {
+        const response = await fetch(`https://linserv-info-01.campus.unice.fr/~rb306608/S401/fetchClientCaisse.php?searchQuery=${query}`);
+        const data = await response.json();
+        this.listeClient = data;
+      } catch (err) {
+        console.error("Erreur lors de la récupération des clients:", err);
+      }
+    },
+    selectionnerClient(client) {
+      this.clientSelectionne = client;
+    },
+    supprimerClientSelectionne() {
+      this.clientSelectionne = { idClient: null, nomClient: "", prenomClient: "", telephoneClient: "", emailClient: "" };
     }
   },
   computed: {
     totalPrix() {
       return this.listeProduit.reduce((sum, produit) => sum + produit.prix*produit.quantite, 0);
+    },
+    clientsFiltres() {
+      return this.listeClient.filter(client =>
+          client.nomClient.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+          client.idClient.toString().includes(this.searchQuery)
+      );
+    }
+  },
+  mounted() {
+    if (this.searchQuery.trim() !== "") {
+      this.fetchClients();
     }
   }
 };
@@ -204,12 +242,28 @@ export default {
   padding: 10px;
 }
 
+.caisse-extended .client-info label {
+  display: block;
+  margin-bottom: 5px; /* Ajoute un peu d'espace entre les lignes */
+}
+
+.caisse-extended .btn-supprimer {
+  background-color: #DA1E28;
+  margin-bottom: 5px;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
 .caisse-extended .liste-client {
   margin-top: 10px;
   border: 1px solid #ddd;
   border-radius: 5px;
   overflow-y: auto;
-  max-height: 300px;
+  min-height: 240px;
+  max-height: 240px;
   background: white;
 }
 

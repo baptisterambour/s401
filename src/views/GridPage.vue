@@ -41,7 +41,7 @@ const currentLayout = ref(layouts.default);
 const listeProduit = ref([]);
 
 const miseAJourListeProduit = (nouvelleListe: any[]) => {
-  listeProduit.value = nouvelleListe;
+  listeProduit.value = [...nouvelleListe]; // Forcer une mise à jour réactive en clonant le tableau
 };
 
 const retirerProduit = (index: number) => {

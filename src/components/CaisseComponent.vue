@@ -2,15 +2,23 @@
   <GridItem>
     <div class="caisse">
       <div class="liste-produit">
-        <div v-for="(produit, index) in listeProduit" :key="index" class="produit">
+        <div v-for="(produit, index) in produitsLocaux" :key="index" class="produit">
           <span class="nom">{{ produit.nomProduit }} x{{produit.quantite}}</span>
           <span class="prix">{{ produit.prix.toFixed(2)*produit.quantite }}€</span>
-          <button v-if="!encaissementActive" @click="$emit('retirer-produit', index)" class="retirer">Retirer</button>
+          <button v-if="!encaissementActive" @click="retirerProduit(index)" class="retirer">Retirer</button>
         </div>
       </div>
 
       <div class="search">
-        <input type="search" placeholder="Search" class="search-bar" v-model="searchQuery" @keyup.enter="rechercherProduit"/>
+        <input
+            type="search"
+            placeholder="Search"
+            class="search-bar"
+            v-model="searchQuery"
+            @keyup.enter="rechercherProduit"
+            :disabled="paiements.length > 0 || encaissementActive"
+            :class="{ 'search-bar-disabled': paiements.length > 0 || encaissementActive }"
+        />
       </div>
 
       <div class="total">
@@ -28,7 +36,7 @@
         </div>
 
         <button v-if="!isCaisseExtended && !encaissementActive" @click="$emit('valider-achat')" class="valider">Valider ></button>
-        <button v-if="isCaisseExtended && !encaissementActive" @click="$emit('encaisser')" class="encaisser">Encaisser</button>
+        <button v-if="isCaisseExtended && !encaissementActive" @click="$emit('encaisser')" class="encaisser" :disabled="produitsLocaux.length === 0">Encaisser</button>
       </div>
     </div>
   </GridItem>
@@ -55,14 +63,14 @@ export default {
   data() {
     return {
       searchQuery: "",
-      produitsDisponibles: [], // Liste des produits disponibles (chargée depuis l'API)
-      produitsLocaux: [...this.listeProduit] // Copie locale de la listeProduit
+      produitsDisponibles: [],
+      produitsLocaux: [...this.listeProduit]
     };
   },
   watch: {
     listeProduit: {
       handler(newValue) {
-        this.produitsLocaux = [...newValue]; // Met à jour la copie locale si la prop change
+        this.produitsLocaux = [...newValue];
       },
       deep: true
     }
@@ -95,9 +103,8 @@ export default {
   },
   methods: {
     rechercherProduit() {
-      // Recherche par codeProduit au lieu de nomProduit
       const produitTrouve = this.produitsDisponibles.find(produit =>
-          produit.codeProduit.toString().includes(this.searchQuery) // Recherche sur codeProduit
+          produit.codeProduit.toString().includes(this.searchQuery)
       );
 
       if (produitTrouve) {
@@ -106,22 +113,24 @@ export default {
         console.warn("Produit non trouvé !");
       }
 
-      this.searchQuery = ""; // Réinitialise la barre de recherche après ajout
+      this.searchQuery = "";
     },
 
     ajouterOuMettreAJourProduit(produit) {
       const indexProduit = this.produitsLocaux.findIndex(p => p.codeProduit === produit.codeProduit);
 
       if (indexProduit !== -1) {
-        // Le produit existe déjà, on met à jour la quantité dans la copie locale
         this.produitsLocaux[indexProduit].quantite++;
       } else {
-        // Nouveau produit, on l'ajoute avec une quantité initiale de 1
         this.produitsLocaux.push({ ...produit, quantite: 1 });
       }
 
-      // Émet un événement pour mettre à jour la listeProduit dans le parent
       this.$emit("mise-a-jour-liste", this.produitsLocaux);
+    },
+    retirerProduit(index) {
+      this.produitsLocaux.splice(index, 1);
+
+      this.$emit('mise-a-jour-liste', this.produitsLocaux);
     }
   }
 };
@@ -178,6 +187,13 @@ export default {
   box-sizing: border-box;
 }
 
+.caisse .search-bar-disabled {
+  background-color: #f0f0f0;
+  color: #a0a0a0;
+  cursor: not-allowed;
+  border: 1px solid #ccc;
+}
+
 .caisse .total {
   display: flex;
   align-items: stretch;
@@ -225,5 +241,11 @@ export default {
 
 .caisse .reste {
   color: #34AFF7;
+}
+
+.caisse .encaisser:disabled {
+  background-color: #E0E0E0;
+  color: #A0A0A0;
+  cursor: not-allowed;
 }
 </style>
