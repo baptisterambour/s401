@@ -13,11 +13,6 @@ const routes: Array<RouteRecordRaw> = [
     component: ConnexionComponent,
   },
   {
-    path: '/pompes',
-    name: 'Pompe',
-    component: PompesView,
-  },
-  {
     path: '/grid',
     name: 'Grid',
     component: GridPage,
