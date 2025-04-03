@@ -100,6 +100,7 @@ h2:before {
   height: calc(100% - 40px);
   padding-right: 8px;
   margin-right: -8px;
+  max-height: 250px;
 }
 
 .incident-item {
