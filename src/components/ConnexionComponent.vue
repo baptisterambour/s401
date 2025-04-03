@@ -70,11 +70,11 @@ const connectAndQuery = async (identifiant: string, mdp: string): Promise<boolea
       }),
     });
     
-    // Assurez-vous que la réponse est bien au format JSON
+    // Assure que la réponse est bien au format JSON
     const data = await response.text(); // Récupérer la réponse sous forme de texte brut
     console.log("Réponse brute de l'API:", data);
     
-    // Essayez de parser la réponse uniquement si elle semble être du JSON
+    // Parser la réponse uniquement si elle semble être du JSON
     try {
       const jsonData = JSON.parse(data);
       console.log("Réponse JSON analysée:", jsonData);
