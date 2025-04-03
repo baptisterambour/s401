@@ -1,6 +1,7 @@
 <template>
   <div id="app">
     <header>
+        <BaseWidget type="StationStatus"/>
         <BaseWidget type="Documents"/>
         <BaseWidget type="Calendar" />
         <BaseWidget type="Task" />
@@ -28,7 +29,8 @@ header {
   padding: 10px;
   display: flex;
   flex-direction: row;
-  justify-content: end;
+  justify-content: space-between;
+  align-items: center;
   gap: 50px;
 }
 

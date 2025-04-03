@@ -78,7 +78,7 @@ const pompeContainer = ref(null);
 const fetchPompes = async () => {
   try {
     console.log('Récupération des pompes depuis l\'API...');
-    const response = await fetch('https://linserv-info-01/~lm308981/S401/fetchPompes.php');
+    const response = await fetch('https://linserv-info-01.campus.unice.fr/~lm308981/S401/fetchPompes.php');
     console.log('Réponse de l\'API reçue');
     
     const data = await response.json();

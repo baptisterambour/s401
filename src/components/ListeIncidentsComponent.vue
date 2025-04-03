@@ -1,114 +1,181 @@
 <template>
   <GridItem>
-    <div class="liste-incident">
+    <div class="incidents-list" @click="$emit('ouvrir-incidents')">
       <h2>Incidents</h2>
-      <div class="incidents-list">
-        <div
-            v-for="(incident, index) in listeProduit"
-            :key="index"
-            class="incident"
-            v-show="incident.level < 3"
-            :style="{
-            backgroundColor: incident.resolu ? 'var(--accent-green-light)' : ''
-          }"
-        >
-          <div class="incident-header"
-
-          >
-            <div class="etat"
-                 :style="{
-                backgroundColor: incident.level === 3 ? 'var(--accent-red)' : incident.level === 2 ? 'var(--accent-orange)' : 'var(--accent-yellow)',
-                transform: 'rotate(45deg)'
-              }"
-            ></div>
-            <span class="incident-name">{{ incident.nomIncident }}</span>
+      <div v-if="loading" class="loading">
+        Chargement des incidents...
+      </div>
+      <div v-else-if="error" class="error">
+        {{ error }}
+      </div>
+      <div v-else class="incidents">
+        <div v-for="incident in incidents" :key="incident.idIncident" class="incident-item">
+          <div class="incident-header">
+            <div :class="['severity-indicator', getSeverityClass(incident.niveauIncident)]"></div>
+            <span class="incident-title">{{ incident.intitule }}</span>
           </div>
-
-          <span class="incident-status" :style="{
-            color: incident.resolu ? 'var(--accent-green)' : ''
-          }">{{ incident.resolu ? 'Résolu' : 'Non résolu' }}</span>
+          <div class="incident-status" :class="{ resolved: incident.status }">
+            {{ incident.status ? 'Résolu' : 'Non résolu' }}
+          </div>
         </div>
       </div>
     </div>
   </GridItem>
 </template>
 
-<script>
-
-// TODO: faire de 'incident' un component à part qui pourra être réutilisé dans les pompes (pour être ocnforme à la maquette)
-
+<script setup lang="ts">
+import { ref, onMounted, defineEmits } from 'vue';
 import GridItem from "@/components/GridItem.vue";
+import { fetchIncidents, type Incident } from '@/services/IncidentService';
 
-export default {
-  components: { GridItem },
-  data() {
-    return {
-      listeProduit: [
-        { nomIncident: "Pompe 3", resolu: true, level: 1 },
-        { nomIncident: "Caisse 2", resolu: false, level: 2 },
-        { nomIncident: "Pompe 1", resolu: false, level: 3 },
-        { nomIncident: "Pompe 3", resolu: true, level: 1 },
-        { nomIncident: "Pompe 3", resolu: true, level: 3 },
-        { nomIncident: "Pompe 3", resolu: true, level: 1 },
-      ]
-    };
+const incidents = ref<Incident[]>([]);
+const loading = ref(true);
+const error = ref<string | null>(null);
+
+const getSeverityClass = (level: number) => {
+  switch (level) {
+    case 1: return 'severity-low';
+    case 2: return 'severity-medium';
+    case 3: return 'severity-high';
+    default: return 'severity-low';
   }
 };
+
+onMounted(async () => {
+  try {
+    incidents.value = await fetchIncidents();
+  } catch (err) {
+    error.value = "Erreur lors du chargement des incidents";
+    console.error(err);
+  } finally {
+    loading.value = false;
+  }
+});
+
+defineEmits(['ouvrir-incidents']);
 </script>
 
-<style>
-.liste-incident {
+<style scoped>
+.incidents-list {
+  padding: 8px;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.incidents-list:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+h2 {
+  margin-bottom: 15px;
+  font-size: 1.2em;
+  position: relative;
+  padding-left: 4px;
+}
+
+h2:before {
+  content: "▲";
+  position: relative;
+  margin-right: 5px;
+  font-size: 0.8rem;
+  top: -2px;
+}
+
+.loading, .error {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+
+.error {
+  color: #dc3545;
+}
+
+.incidents {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 0 10px;
+  gap: 8px;
+  overflow-y: auto;
+  height: calc(100% - 40px);
+  padding-right: 8px;
+  margin-right: -8px;
+  max-height: 250px;
 }
 
-.liste-incident label {
-  margin-top: 10px;
-  margin-left: 10px;
-  font-weight: bold;
+.incident-item {
+  background: white;
+  border: 1px solid var(--base-400);
+  border-radius: 4px;
+  padding: 6px;
+  min-width: 0;
 }
 
-.liste-incident .incidents-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  overflow-x: auto;
+.incident-item:hover {
+  background-color: rgba(0, 0, 0, 0.02);
+  border-color: var(--base-900);
 }
 
-.liste-incident .incident {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  padding: 10px;
-  border: 2px solid var(--base-400);
-  border-radius: 8px;
-  background-color: var(--primary-color);
-}
-
-.liste-incident .incident-header {
+.incident-header {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
+  margin-bottom: 4px;
+  min-width: 0;
 }
 
-.liste-incident .etat {
-  width: 15px;
-  height: 15px;
-  border-radius: 3px;
-  transform-origin: center center;
+.severity-indicator {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  flex-shrink: 0;
 }
 
-.liste-incident .incident-name {
-  font-weight: bold;
-  font-size: 14px;
+.severity-low {
+  background-color: var(--accent-yellow);
 }
 
-.liste-incident .incident-status {
+.severity-medium {
+  background-color: var(--accent-orange);
+}
+
+.severity-high {
+  background-color: var(--accent-red);
+}
+
+.incident-title {
+  font-weight: 500;
   font-size: 12px;
-  color: var(--base-800);
-  margin-top: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.incident-status {
+  font-size: 0.75em;
+  color: #dc3545;
+  margin-top: 4px;
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+.incident-status.resolved {
+  color: #28a745;
+}
+
+/* Personnalisation de la barre de défilement */
+.incidents::-webkit-scrollbar {
+  width: 8px;
+}
+
+.incidents::-webkit-scrollbar-track {
+  background-color: #f1f1f1;
+  border-radius: 4px;
+}
+
+.incidents::-webkit-scrollbar-thumb {
+  background-color: #ddd;
+  border-radius: 4px;
 }
 </style>

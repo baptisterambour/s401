@@ -34,7 +34,7 @@ const routes: Array<RouteRecordRaw> = [
         next({ name: 'Connexion' });
       }
     }
-  },
+  }
 ];
 
 const router = createRouter({

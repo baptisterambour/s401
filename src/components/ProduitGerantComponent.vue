@@ -25,7 +25,7 @@ const loading = ref(true);
 
 onMounted(async () => {
   try {
-    const response = await fetch("https://linserv-info-01/~pk203743/S401/fetchProduits.php");
+    const response = await fetch("https://linserv-info-01.campus.unice.fr/~pk203743/S401/fetchProduits.php");
     items.value = await response.json();
     console.log(items.value);
   } catch(err) {
