@@ -1,10 +1,10 @@
 <template>
   <div id="app">
     <header>
-      <nav>
-        <router-link to="/">Accueil</router-link> |
-        <router-link to="/about">À propos</router-link>
-      </nav>
+        <BaseWidget type="StationStatus"/>
+        <BaseWidget type="Documents"/>
+        <BaseWidget type="Calendar" />
+        <BaseWidget type="Task" />
     </header>
 
     <main>
@@ -14,20 +14,27 @@
 </template>
 
 <script>
+import BaseWidget from "@/components/header-widget/BaseWidget.vue";
+
 export default {
   name: 'App',
+  components: {BaseWidget},
 };
 </script>
 
 <style>
 header {
-  background-color: #42b983;
+  background-color: var(--primary-color);
+  border-bottom: 1px solid var(--base-900);
   padding: 10px;
-  text-align: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 50px;
 }
 
 header a {
-  color: white;
   margin: 0 15px;
   text-decoration: none;
   font-weight: bold;
@@ -35,9 +42,5 @@ header a {
 
 header a:hover {
   text-decoration: underline;
-}
-
-main {
-  padding: 20px;
 }
 </style>
