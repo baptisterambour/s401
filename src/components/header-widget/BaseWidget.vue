@@ -48,7 +48,7 @@ export default defineComponent({
       isStationOpen.value = !isStationOpen.value;
       
       try {
-        const response = await fetch('https://linserv-info-01/~rl303414/S401/updatePompesStatus.php', {
+        const response = await fetch('https://linserv-info-01.campus.unice.fr/~rl303414/S401/updatePompesStatus.php', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -86,7 +86,7 @@ export default defineComponent({
 
     const updateHours = async () => {
       try {
-        const response = await fetch('https://linserv-info-01/~rl303414/S401/updateStationHours.php', {
+        const response = await fetch('https://linserv-info-01.campus.unice.fr/~rl303414/S401/updateStationHours.php', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -107,7 +107,7 @@ export default defineComponent({
 
     const loadHours = async () => {
       try {
-        const response = await fetch(`https://linserv-info-01/~rl303414/S401/getStationHours.php?jour=${selectedDay.value}`);
+        const response = await fetch(`https://linserv-info-01.campus.unice.fr/~rl303414/S401/getStationHours.php?jour=${selectedDay.value}`);
         const data = await response.json();
         if (data.success) {
           openingHours.value = data.heureOuverture.slice(0, 5);

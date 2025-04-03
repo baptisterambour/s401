@@ -75,7 +75,7 @@ const pompeContainer = ref(null);
 const fetchPompes = async () => {
   try {
     console.log('Récupération des pompes depuis l\'API...');
-    const response = await fetch('https://linserv-info-01/~lm308981/S401/fetchPompes.php');
+    const response = await fetch('https://linserv-info-01.campus.unice.fr/~lm308981/S401/fetchPompes.php');
     console.log('Réponse de l\'API reçue');
     
     const data = await response.json();
@@ -150,7 +150,7 @@ const resetPompeState = (pompeId: number) => {
   }
   
   // 3. Mise à jour dans la base de données
-  fetch(`https://linserv-info-01/~lm308981/S401/updatePompeState.php?pompeId=${pompeId}&state=active`, {
+  fetch(`https://linserv-info-01.campus.unice.fr/~lm308981/S401/updatePompeState.php?pompeId=${pompeId}&state=active`, {
     method: 'GET'
   })
   .then(response => response.json())
@@ -184,7 +184,7 @@ const rembourserEspece = async () => {
     
     const idEmploye = userData?.idEmploye || 1; // Utiliser 1 par défaut si aucun employé n'est connecté
     
-    const response = await fetch('https://linserv-info-01/~lm308981/S401/rembourserPompe.php', {
+    const response = await fetch('https://linserv-info-01.campus.unice.fr/~lm308981/S401/rembourserPompe.php', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -234,7 +234,7 @@ const rembourserCredit = async () => {
     
     const idEmploye = userData?.idEmploye || 1;
     
-    const response = await fetch('https://linserv-info-01/~lm308981/S401/rembourserPompe.php', {
+    const response = await fetch('https://linserv-info-01.campus.unice.fr/~lm308981/S401/rembourserPompe.php', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -284,7 +284,7 @@ const rembourserCB = async () => {
     
     const idEmploye = userData?.idEmploye || 1;
     
-    const response = await fetch('https://linserv-info-01/~lm308981/S401/rembourserPompe.php', {
+    const response = await fetch('https://linserv-info-01.campus.unice.fr/~lm308981/S401/rembourserPompe.php', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -59,7 +59,7 @@ const afficherLogin = async () => {
 
 const connectAndQuery = async (identifiant: string, mdp: string): Promise<boolean> => {
   try {
-    const response = await fetch('https://linserv-info-01/~lt305227/S401/login.php', {
+    const response = await fetch('https://linserv-info-01.campus.unice.fr/~lt305227/S401/login.php', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
