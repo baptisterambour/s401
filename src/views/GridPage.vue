@@ -1,33 +1,24 @@
 <template>
-  <div>
-    <!-- En-tête simple avec juste le nom de l'employé à droite -->
-    <div class="header">
-      <div></div> <!-- Div vide pour maintenir l'alignement flex -->
-      <div class="header-right">
-        <span>{{ nomEmploye }}</span>
-      </div>
-    </div>
-    
-    <!-- Votre grille existante -->
-    <div class="grid">
-      <component
-          v-for="(item, index) in currentLayout"
-          :is="item.type"
-          :key="index"
-          v-bind="item"
-          :listeProduit="listeProduit"
-          @retirer-produit="retirerProduit"
-          @valider-achat="ouvrirGrandeCaisse"
-          @click="handleClick(item.content)"
-      />
-    </div>
+  <div class="grid">
+
+    <component
+        v-for="(item, index) in currentLayout"
+        :is="item.type || 'div'"
+        :key="index"
+        v-bind="item"
+        :listeProduit="listeProduit"
+        @retirer-produit="retirerProduit"
+        @valider-achat="ouvrirGrandeCaisse"
+        @retour-grid="revenirAuGrid"
+        @mise-a-jour-liste="miseAJourListeProduit"
+        @page-extend-stock="ouvrirStock"
+    />
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import GridItem from "@/components/GridItem.vue";
-import FormComponent from "@/components/FormComponent.vue";
+import { ref } from 'vue';
 import CaisseComponent from "@/components/CaisseComponent.vue";
 import ListePompeComponent from "@/components/ListePompeComponent.vue";
 import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
@@ -40,6 +31,8 @@ import TableReleveComponent from "@/components/TableReleveComponent.vue";
 import CarteCreditEnergieComponent from "@/components/CarteCreditEnergieComponent.vue";
 import ComptabiliteGerantComponent from "@/components/ComptabiliteGerantComponent.vue";
 import BilanGerantComponent from "@/components/BilanGerantComponent.vue";
+import CaisseEtendueComponent from "@/components/CaisseEtendueComponent.vue";
+import StockExtendedComponent from "@/components/StockExtendedComponent.vue";
 
 // Information de l'employé connecté
 const nomEmploye = ref('');
@@ -67,13 +60,8 @@ const layouts = {
     { type: CarteEnergieComponent, width: 2, height: 2, index: 11 },
     { type: StocksComponent, width: 2, height: 1, index: 23 },
   ],
-  expandedA: [
-    { type: GridItem, width: 6, height: 2, index: 1, content: 'A' },
-    { type: GridItem, width: 2, height: 2, index: 13, content: 'B' },
-    { type: GridItem, width: 1, height: 1, index: 17, content: 'C' },
-    { type: GridItem, width: 3, height: 1, index: 21, content: 'D' },
-    { type: GridItem, width: 1, height: 1, index: 23, content: 'E' },
-    { type: FormComponent, width: 3, height: 2, index: 25 },
+  caisseEtendueLayout: [
+    { type: CaisseEtendueComponent, width: 6, height: 4, index: 1 }
   ],
   gerant: [
     {type: CaisseComponent, width: 3, height: 2, index:1},
@@ -87,31 +75,33 @@ const layouts = {
     {type:ComptabiliteGerantComponent,width:2,height:1,index:22},
     {type:BilanGerantComponent,width:1,height: 1,index:24}
   ],
+  stocksExtended: [
+    {type: StockExtendedComponent, width:6, height:4,index: 1}
+  ]
 };
 
-const currentLayout = ref(layouts.gerant);
-const listeProduit = ref([
-  { nomProduit: "Produit 1", prix: 25.25 },
-  { nomProduit: "Produit 2", prix: 45.99 },
-  { nomProduit: "Produit 3", prix: 10.50 }
-]);
+const currentLayout = ref(layouts.default);
+const listeProduit = ref([]);
+
+const miseAJourListeProduit = (nouvelleListe: any[]) => {
+  listeProduit.value = [...nouvelleListe];
+};
 
 const retirerProduit = (index: number) => {
   listeProduit.value.splice(index, 1);
 };
 
 const ouvrirGrandeCaisse = () => {
-  console.log("Ouverture de la grande caisse...");
-  currentLayout.value = layouts.expandedA;
+  currentLayout.value = layouts.caisseEtendueLayout;
 };
 
-const handleClick = (content: string) => {
-  if (content === 'A') {
-    currentLayout.value = layouts.expandedA;
-  } else {
-    currentLayout.value = layouts.default;
-  }
+const revenirAuGrid = (nouvelleListe: any[]) => {
+  listeProduit.value = [...nouvelleListe];
+  currentLayout.value = layouts.default;
 };
+const ouvrirStock = () => {
+  currentLayout.value = layouts.stocksExtended;
+}
 </script>
 
 <style scoped>
@@ -135,6 +125,6 @@ const handleClick = (content: string) => {
   gap: 10px;
   padding: 0;
   flex-grow: 1;
-  height: calc(95vh - 60px); /* Ajustement pour prendre en compte la hauteur de l'en-tête */
+  height: calc(100vh - 100px);
 }
 </style>

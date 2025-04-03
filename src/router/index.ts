@@ -7,16 +7,6 @@ import EmpGerantComponent from '@/components/EmpGerantComponent.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
-    path: '/',
-    name: 'Home',
-    component: HomePage,
-  },
-  {
-    path: '/about',
-    name: 'About',
-    component: AboutPage,
-  },
-  {
     path: '/login',
     name: 'Connexion',
     component: ConnexionComponent,
@@ -24,10 +14,24 @@ const routes: Array<RouteRecordRaw> = [
     path: '/grid',
     name: 'Grid',
     component: GridPage,
+    beforeEnter: (to, from, next) => {
+      if (localStorage.getItem('user')) {
+        next();
+      } else {
+        next({ name: 'Connexion' });
+      }
+    }
   },{
     path: '/gerant',
     name: 'Gerant',
     component: EmpGerantComponent,
+    beforeEnter: (to, from, next) => {
+      if (localStorage.getItem('user')) {
+        next();
+      } else {
+        next({ name: 'Connexion' });
+      }
+    }
   },
 ];
 

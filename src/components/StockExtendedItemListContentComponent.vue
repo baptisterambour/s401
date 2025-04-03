@@ -1,34 +1,48 @@
 <template>
   <div class="list-item" @click="handleClick">
     <span class="stock-indicator" :class="stockColor"></span>
-    {{ item.nomProduit }} | Stock: {{ item.qteEnStock}}
+    {{ item.nomProduit }} Stock: {{ item.qteEnStock}}{{ item.unite !== 'unite' ? ' ' + item.unite : '' }}
   </div>
 </template>
 
-<script>
-export default {
-  props: {
-    item: Object
-  },
-  computed: {
-    stockColor() {
-      if(this.item.stock >= 10) return "green"; // a voir pour plutot utiliser un seuil defini
-      if(this.item.stock >= 5) return "yellow";
-      return "red";
-    }
-  },
-  methods: {
-    handleClick() {
-      this.$emit("select", this.item) // Envoie l'élément sélectionné à AComponent
-    }
+<script setup>
+import { computed,defineProps,defineEmits } from 'vue';
+
+const props = defineProps({
+  item: Object
+});
+
+const stockColor = computed(() => {
+  if (props.item.unite === 'unite') {
+    if (props.item.qteEnStock >= 10) return "green";
+    if (props.item.qteEnStock >= 5) return "yellow";
+    return "red";
+  } else if (props.item.unite === 'litre') {
+    if (props.item.qteEnStock >= 100) return "green";
+    if (props.item.qteEnStock >= 50) return "yellow";
+    return "red";
+  } else if (props.item.unite === 'kg') {
+    if (props.item.qteEnStock >= 20) return "green";
+    if (props.item.qteEnStock >= 10) return "yellow";
+    return "red";
   }
-}
+  // Pour les autres unités, on utilise la même logique que pour les unités
+  if (props.item.qteEnStock >= 10) return "green";
+  if (props.item.qteEnStock >= 5) return "yellow";
+  return "red";
+});
+
+const handleClick = () => {
+  emit("select", props.item);
+};
+
+const emit = defineEmits(['select']);
 </script>
 
 <style scoped>
 .list-item {
   background-color: white;
-  padding-left: 10px;
+  padding: 10px;
   margin-bottom: 5px;
   cursor: pointer;
   border-radius: 5px;
@@ -36,8 +50,6 @@ export default {
   display: flex;
   align-items: center;
   gap: 10px;
-  height:60px;
-  width:95%;
 }
 .list-item:hover {
   background-color: #ddd;
