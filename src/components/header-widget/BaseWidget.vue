@@ -19,6 +19,12 @@ export default defineComponent({
     const popupPosition = ref({ top: "0px", left: "0px" });
     const popupVisible = ref("block");
     const isStationOpen = ref(false);
+    const showHoursConfig = ref(false);
+    const selectedDay = ref('Lundi');
+    const openingHours = ref("06:00");
+    const closingHours = ref("20:00");
+    const isGerant = ref(false);
+    const daysOfWeek = ref(['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']);
 
     // Fonction pour calculer la position du popup
     const updatePopupPosition = () => {
@@ -42,7 +48,7 @@ export default defineComponent({
       isStationOpen.value = !isStationOpen.value;
       
       try {
-        const response = await fetch('https://linserv-info-01.campus.unice.fr/~rl303414/S401/updatePompesStatus.php', {
+        const response = await fetch('https://linserv-info-01/~rl303414/S401/updatePompesStatus.php', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -58,13 +64,80 @@ export default defineComponent({
       }
     };
 
+    // Vérifier si l'utilisateur est gérant
     onMounted(() => {
+      const userData = localStorage.getItem('user');
+      if (userData) {
+        const user = JSON.parse(userData);
+        isGerant.value = user.isGerant === 1;
+      }
       nextTick(updatePopupPosition);
       window.addEventListener("resize", updatePopupPosition);
       window.addEventListener("scroll", updatePopupPosition);
     });
 
-    return { widgetType, widget, widgetRef, popupRef, popupPosition, popupVisible, updatePopupPosition, isStationOpen, toggleStoreStatus };
+    const handleStationClick = async () => {
+      if (isGerant.value) {
+        showHoursConfig.value = !showHoursConfig.value;
+      } else {
+        await toggleStoreStatus();
+      }
+    };
+
+    const updateHours = async () => {
+      try {
+        const response = await fetch('https://linserv-info-01/~rl303414/S401/updateStationHours.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            jourSemaine: selectedDay.value,
+            heureOuverture: openingHours.value + ':00',
+            heureFermeture: closingHours.value + ':00'
+          }),
+        });
+        const data = await response.json();
+        console.log('Horaires mis à jour:', data);
+        showHoursConfig.value = false;
+      } catch (error) {
+        console.error('Erreur lors de la mise à jour des horaires:', error);
+      }
+    };
+
+    const loadHours = async () => {
+      try {
+        const response = await fetch(`https://linserv-info-01/~rl303414/S401/getStationHours.php?jour=${selectedDay.value}`);
+        const data = await response.json();
+        if (data.success) {
+          openingHours.value = data.heureOuverture.slice(0, 5);
+          closingHours.value = data.heureFermeture.slice(0, 5);
+        }
+      } catch (error) {
+        console.error('Erreur lors du chargement des horaires:', error);
+      }
+    };
+
+    return {
+      widgetType,
+      widget,
+      widgetRef,
+      popupRef,
+      popupPosition,
+      popupVisible,
+      updatePopupPosition,
+      isStationOpen,
+      toggleStoreStatus,
+      showHoursConfig,
+      selectedDay,
+      daysOfWeek,
+      openingHours,
+      closingHours,
+      isGerant,
+      handleStationClick,
+      updateHours,
+      loadHours
+    };
   }
 
 });
@@ -117,10 +190,39 @@ const getWidget = (widgetType: string) => {
     </div>
     <div class="header-widget__content">
       <p v-if="widgetType !== 'StationStatus'" class="header-widget__description">{{ widget.description }}</p>
-      <button v-else @click="toggleStoreStatus" class="station-status-button">
-        <span :class="{'circle-open': isStationOpen, 'circle-closed': !isStationOpen}"></span>
-        {{ isStationOpen ? 'Magasin ouvert' : 'Magasin fermé' }}
-      </button>
+      <div v-else class="station-status-container">
+        <button @click="handleStationClick" class="station-status-button">
+          <span :class="{'circle-open': isStationOpen, 'circle-closed': !isStationOpen}"></span>
+          {{ isStationOpen ? 'Magasin ouvert' : 'Magasin fermé' }}
+        </button>
+        
+        <!-- Popup de configuration des horaires -->
+        <div v-if="showHoursConfig && isGerant" class="hours-config-popup">
+          <div class="hours-config-content">
+            <h3>Configuration des horaires</h3>
+            <div class="day-selector">
+              <label>Jour :</label>
+              <select v-model="selectedDay" @change="loadHours">
+                <option v-for="day in daysOfWeek" :key="day" :value="day">{{ day }}</option>
+              </select>
+            </div>
+            <div class="hours-inputs">
+              <div class="hours-input-group">
+                <label>Ouverture :</label>
+                <input type="time" v-model="openingHours" />
+              </div>
+              <div class="hours-input-group">
+                <label>Fermeture :</label>
+                <input type="time" v-model="closingHours" />
+              </div>
+            </div>
+            <div class="hours-actions">
+              <button @click="updateHours" class="save-hours">Enregistrer</button>
+              <button @click="showHoursConfig = false" class="cancel-hours">Annuler</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -197,5 +299,98 @@ h3 {
 
 .circle-closed {
   background-color: red;
+}
+
+.station-status-container {
+  position: relative;
+}
+
+.hours-config-popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 8px;
+  background: white;
+  border: 1px solid var(--base-900);
+  border-radius: 4px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+}
+
+.hours-config-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hours-config-content h3 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--base-900);
+}
+
+.hours-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hours-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hours-input-group label {
+  font-size: 12px;
+  min-width: 80px;
+}
+
+.hours-input-group input {
+  padding: 4px 8px;
+  border: 1px solid var(--base-400);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.hours-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.save-hours, .cancel-hours {
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.save-hours {
+  background-color: var(--accent-green);
+  color: white;
+  border: none;
+}
+
+.cancel-hours {
+  background-color: var(--base-200);
+  border: 1px solid var(--base-400);
+}
+
+.day-selector {
+  margin-bottom: 1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.day-selector select {
+  padding: 0.5rem;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
 }
 </style>
