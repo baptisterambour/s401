@@ -1,29 +1,58 @@
 <template>
-  <div class="grid" :class="{ 'expanded-layout': isExpanded }">
+  <div class="grid">
+
     <component
         v-for="(item, index) in currentLayout"
-        :is="item.type"
+        :is="item.type || 'div'"
         :key="index"
-        :style="getComponentStyle(item)"
         v-bind="item"
         :listeProduit="listeProduit"
         @retirer-produit="retirerProduit"
         @valider-achat="ouvrirGrandeCaisse"
         @aggrandir-pompe="aggrandirPompe"
         @retour="retourVueDefault"
+        @retour-grid="revenirAuGrid"
+        @mise-a-jour-liste="miseAJourListeProduit"
+        @page-extend-stock="ouvrirStock"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-
+import { onMounted, ref, computed } from 'vue';
 import CaisseComponent from "@/components/CaisseComponent.vue";
 import ListePompeExtended from "@/components/ListePompeExtended.vue";
 import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
 import CarteEnergieComponent from "@/components/CarteEnergieComponent.vue";
 import StocksComponent from "@/components/StocksComponent.vue";
 import ListePompeComponent from "@/components/ListePompeComponent.vue";
+import StockGerantComponent from "@/components/StockGerantComponent.vue";
+import ProduitGerantComponent from "@/components/ProduitGerantComponent.vue";
+import EmpGerantComponent from "@/components/EmpGerantComponent.vue";
+import TableReleveComponent from "@/components/TableReleveComponent.vue";
+import CarteCreditEnergieComponent from "@/components/CarteCreditEnergieComponent.vue";
+import ComptabiliteGerantComponent from "@/components/ComptabiliteGerantComponent.vue";
+import BilanGerantComponent from "@/components/BilanGerantComponent.vue";
+import CaisseEtendueComponent from "@/components/CaisseEtendueComponent.vue";
+import StockExtendedComponent from "@/components/StockExtendedComponent.vue";
+
+// Information de l'employé connecté
+const nomEmploye = ref('');
+
+onMounted(() => {
+  const userData = localStorage.getItem('user');
+  if (userData) {
+    const user = JSON.parse(userData);
+    // Afficher le prénom et le nom au lieu de l'identifiant
+    if (user.prenom && user.nom) {
+      nomEmploye.value = `${user.prenom} ${user.nom}`;
+    } else {
+      console.log(user);
+      // Fallback sur l'identifiant si nom/prénom ne sont pas disponibles
+      nomEmploye.value = 'aaaaa';
+    }
+  }
+});
 
 const layouts = {
   default: [
@@ -35,16 +64,32 @@ const layouts = {
   ],
   expandedA: [
     { type: ListePompeExtended, width: 6, height: 4, index: 1, fullWidth: true },
+  caisseEtendueLayout: [
+    { type: CaisseEtendueComponent, width: 6, height: 4, index: 1 }
   ],
+  gerant: [
+    {type: CaisseComponent, width: 3, height: 2, index:1},
+    {type: ListePompeComponent, width: 3, height: 1,index: 4},
+    {type: StockGerantComponent, width:2, height: 1,index:10},
+    {type: EmpGerantComponent,width:1,height: 1,index:12},
+    {type:TableReleveComponent,width:2,height:2,index:13},
+    {type: ListeIncidentsComponent, width: 1, height: 2,index:15},
+    {type:ProduitGerantComponent,width:2,height:1,index:16},
+    {type:CarteCreditEnergieComponent,width:1,height:1,index:18},
+    {type:ComptabiliteGerantComponent,width:2,height:1,index:22},
+    {type:BilanGerantComponent,width:1,height: 1,index:24}
+  ],
+  stocksExtended: [
+    {type: StockExtendedComponent, width:6, height:4,index: 1}
+  ]
 };
 
 const currentLayout = ref(layouts.default);
-const isExpanded = computed(() => currentLayout.value === layouts.expandedA);
-const listeProduit = ref([
-  { nomProduit: "Produit 1", prix: 25.25 },
-  { nomProduit: "Produit 2", prix: 45.99 },
-  { nomProduit: "Produit 3", prix: 10.50 }
-]);
+const listeProduit = ref([]);
+
+const miseAJourListeProduit = (nouvelleListe: any[]) => {
+  listeProduit.value = [...nouvelleListe];
+};
 
 const getComponentStyle = (item) => {
   if (item.fullWidth) {
@@ -66,8 +111,7 @@ const retirerProduit = (index: number) => {
 };
 
 const ouvrirGrandeCaisse = () => {
-  console.log("Ouverture de la grande caisse...");
-  currentLayout.value = layouts.expandedA;
+  currentLayout.value = layouts.caisseEtendueLayout;
 };
 
 const aggrandirPompe = () => {
@@ -79,9 +123,29 @@ const retourVueDefault = () => {
   currentLayout.value = layouts.default;
 };
 
+const revenirAuGrid = (nouvelleListe: any[]) => {
+  listeProduit.value = [...nouvelleListe];
+  currentLayout.value = layouts.default;
+};
+const ouvrirStock = () => {
+  currentLayout.value = layouts.stocksExtended;
+}
 </script>
 
 <style scoped>
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  height: 40px;
+}
+
+.header-right {
+  font-weight: 500;
+  padding: 5px 10px;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -89,8 +153,8 @@ const retourVueDefault = () => {
   gap: 10px;
   padding: 0;
   flex-grow: 1;
-  height: calc(95vh - 20px);
-  width: 100%;
+  height: calc(100vh - 100px);
+    width: 100%;
 }
 
 .expanded-layout {

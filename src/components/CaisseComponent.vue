@@ -2,23 +2,40 @@
   <GridItem>
     <div class="caisse">
       <div class="liste-produit">
-        <div v-for="(produit, index) in listeProduit" :key="index" class="produit">
-          <span class="nom">{{ produit.nomProduit }}</span>
-          <span class="prix">{{ produit.prix.toFixed(2) }}€</span>
-          <button @click="$emit('retirer-produit', index)" class="retirer">Retirer</button>
+        <div v-for="(produit, index) in produitsLocaux" :key="index" class="produit">
+          <span class="nom">{{ produit.nomProduit }} x{{produit.quantite}}</span>
+          <span class="prix">{{ produit.prix.toFixed(2)*produit.quantite }}€</span>
+          <button v-if="!encaissementActive" @click="retirerProduit(index)" class="retirer">Retirer</button>
         </div>
       </div>
 
       <div class="search">
-        <input type="search" placeholder="Search" class="search-bar"/>
+        <input
+            type="search"
+            placeholder="Search"
+            class="search-bar"
+            v-model="searchQuery"
+            @keyup.enter="rechercherProduit"
+            :disabled="paiements.length > 0 || encaissementActive"
+            :class="{ 'search-bar-disabled': paiements.length > 0 || encaissementActive }"
+        />
       </div>
 
       <div class="total">
         <div class="totaux">
           <label>Prix total : {{ totalPrix.toFixed(2) }}€</label>
-          <label>Eligible TR : {{ totalEligibleTR.toFixed(2) }}€</label>
+
+          <div v-if="encaissementActive">
+            <label class="reste">Reste à payer : {{ montantRestant.toFixed(2) }}€</label>
+          </div>
+
+          <div v-for="(paiement, index) in paiements" :key="index" class="paiement-ligne">
+            <label class="montant-paye">{{ paiement.mode }} : -{{ paiement.montant.toFixed(2) }}€</label>
+          </div>
         </div>
-        <button @click="$emit('valider-achat')" class="valider">Valider ></button>
+
+        <button v-if="!isCaisseExtended && !encaissementActive" @click="$emit('valider-achat')" class="valider">Valider ></button>
+        <button v-if="isCaisseExtended && !encaissementActive" @click="$emit('encaisser')" class="encaisser" :disabled="produitsLocaux.length === 0">Encaisser</button>
       </div>
     </div>
   </GridItem>
@@ -30,16 +47,85 @@ import GridItem from "@/components/GridItem.vue";
 export default {
   components: { GridItem },
   props: {
-    listeProduit: Array
+    listeProduit: {
+      type: Array,
+      required: false
+    },
+    isCaisseExtended: Boolean,
+    encaissementActive: Boolean,
+    montantRestant: Number,
+    paiements: {
+      type: Array,
+      default: () => []
+    }
+  },
+  data() {
+    return {
+      searchQuery: "",
+      produitsDisponibles: [],
+      produitsLocaux: [...this.listeProduit]
+    };
+  },
+  watch: {
+    listeProduit: {
+      handler(newValue) {
+        this.produitsLocaux = [...newValue];
+      },
+      deep: true
+    }
+  },
+  async mounted() {
+    try {
+      const response = await fetch("https://linserv-info-01.campus.unice.fr/~rb306608/S401/fetchProduitCaisse.php");
+      const data = await response.json();
+      console.log(data);
+      this.produitsDisponibles = data.map(produit => ({
+        idProduit: produit.idProduit,
+        nomProduit: produit.nomProduit,
+        codeProduit: produit.codeProduit,
+        prix: produit.prix,
+      }));
+
+      console.log("Produits disponibles :", this.produitsDisponibles);
+    } catch (err) {
+      console.error("Erreur lors de la récupération des produits:", err);
+    }
   },
   computed: {
     totalPrix() {
-      return this.listeProduit.reduce((sum, produit) => sum + produit.prix, 0);
+      return this.produitsLocaux.reduce((sum, produit) => sum + produit.prix * produit.quantite, 0);
     },
-    totalEligibleTR() {
-      return this.listeProduit
-          .filter(produit => produit.prix < 20)
-          .reduce((sum, produit) => sum + produit.prix, 0);
+  },
+  methods: {
+    rechercherProduit() {
+      const produitTrouve = this.produitsDisponibles.find(produit =>
+          produit.codeProduit.toString().includes(this.searchQuery)
+      );
+
+      if (produitTrouve) {
+        this.ajouterOuMettreAJourProduit(produitTrouve);
+      } else {
+        console.warn("Produit non trouvé !");
+      }
+
+      this.searchQuery = "";
+    },
+
+    ajouterOuMettreAJourProduit(produit) {
+      const indexProduit = this.produitsLocaux.findIndex(p => p.codeProduit === produit.codeProduit);
+
+      if (indexProduit !== -1) {
+        this.produitsLocaux[indexProduit].quantite++;
+      } else {
+        this.produitsLocaux.push({ ...produit, quantite: 1, idProduit: produit.idProduit });
+      }
+
+      this.$emit("mise-a-jour-liste", this.produitsLocaux);
+    },
+    retirerProduit(index) {
+      this.produitsLocaux.splice(index, 1);
+
+      this.$emit('mise-a-jour-liste', this.produitsLocaux);
     }
   }
 };
@@ -96,6 +182,13 @@ export default {
   box-sizing: border-box;
 }
 
+.caisse .search-bar-disabled {
+  background-color: #f0f0f0;
+  color: #a0a0a0;
+  cursor: not-allowed;
+  border: 1px solid #ccc;
+}
+
 .caisse .total {
   display: flex;
   align-items: stretch;
@@ -116,4 +209,38 @@ export default {
   justify-content: center;
 }
 
+.produit button {
+  background-color: var(--base-200);
+  color: var(--base-900);
+  border: 1px solid var(--base-900);
+}
+
+.caisse .total {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 10px;
+  border: 1px solid var(--base-900);
+  background: var(--primary-color);
+  margin: 0 10px 10px;
+}
+
+.caisse .paiement-ligne {
+  color: #2D3648; /* Couleur pour les paiements */
+  margin-top: 5px;
+}
+
+.caisse .montant-paye {
+  color: #25A249;
+}
+
+.caisse .reste {
+  color: #34AFF7;
+}
+
+.caisse .encaisser:disabled {
+  background-color: #E0E0E0;
+  color: #A0A0A0;
+  cursor: not-allowed;
+}
 </style>
