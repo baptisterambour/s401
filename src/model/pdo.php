@@ -1,7 +1,7 @@
 <?php
 
 // En-têtes CORS pour autoriser les requêtes externes
-header("Access-Control-Allow-Origin: http://localhost:8080"); // Remplacez par votre domaine ou laissez '*' si public
+header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS"); // Méthodes autorisées
 header("Access-Control-Allow-Headers: Content-Type, Authorization"); // Entêtes autorisées
 header("Access-Control-Allow-Credentials: true"); // Pour autoriser les cookies si besoin
@@ -18,15 +18,9 @@ try {
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
     ]);
-    
-    // Ne pas afficher les données ici, juste établir la connexion
-    // Supprimer ou commenter ces lignes:
-    // $stmt = $conn->query("SELECT idEmploye, motDePasse, estGerant FROM Employe");
-    // $data = $stmt->fetchAll();
-    // echo json_encode($data);
 
 } catch (PDOException $e) {
     echo json_encode(["error" => "Connexion échouée: " . $e->getMessage()]);
-    exit; // Arrêter l'exécution en cas d'erreur
+    exit;
 }
 ?>
