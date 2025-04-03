@@ -436,12 +436,12 @@ const PompeComponent = defineComponent({
         savePompeState();
         
         // Mettre à jour l'état dans la base de données
-        updatePompeStateInDB('active');
+        updatePompeStateInDB(true);
       }
     };
     
     // Nouvelle fonction pour mettre à jour l'état de la pompe dans la BD
-    const updatePompeStateInDB = (state) => {
+    const updatePompeStateInDB = (state :boolean) => {
       fetch(`https://linserv-info-01/~lm308981/S401/updatePompeState.php?pompeId=${props.pompeId}&state=${state}`, {
         method: 'GET'
       })
