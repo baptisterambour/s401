@@ -45,4 +45,3 @@ export async function updateIncident(incident: Incident): Promise<boolean> {
     throw error;
   }
 } 
-//test
