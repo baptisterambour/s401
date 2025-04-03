@@ -63,10 +63,6 @@ defineEmits(['ouvrir-incidents']);
   position: relative;
 }
 
-.incidents-list:hover {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
 h2 {
   margin-bottom: 15px;
   font-size: 1.2em;
@@ -109,11 +105,6 @@ h2:before {
   border-radius: 4px;
   padding: 6px;
   min-width: 0;
-}
-
-.incident-item:hover {
-  background-color: rgba(0, 0, 0, 0.02);
-  border-color: var(--base-900);
 }
 
 .incident-header {

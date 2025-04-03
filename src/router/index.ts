@@ -8,7 +8,7 @@ import EmpGerantComponent from '@/components/EmpGerantComponent.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
-    path: '/login',
+    path: '/',
     name: 'Connexion',
     component: ConnexionComponent,
   },
