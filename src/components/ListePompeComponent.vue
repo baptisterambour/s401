@@ -1,6 +1,6 @@
 <template>
   <GridItem>
-    <div class="liste-pompe">
+    <div class="liste-pompe" @click="$emit('aggrandir-pompe')">
       <div v-for="(pompe, index) in listeProduit" :key="index" class="pompe">
         <div class="pompe-header">
           <div :class="['etat', getEtatClass(pompe)]"></div>

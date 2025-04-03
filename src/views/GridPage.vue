@@ -9,21 +9,23 @@
         :listeProduit="listeProduit"
         @retirer-produit="retirerProduit"
         @valider-achat="ouvrirGrandeCaisse"
+        @aggrandir-pompe="aggrandirPompe"
+        @retour="retourVueDefault"
         @retour-grid="revenirAuGrid"
         @mise-a-jour-liste="miseAJourListeProduit"
         @page-extend-stock="ouvrirStock"
     />
-
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, computed } from 'vue';
 import CaisseComponent from "@/components/CaisseComponent.vue";
-import ListePompeComponent from "@/components/ListePompeComponent.vue";
+import ListePompeExtended from "@/components/ListePompeExtended.vue";
 import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
 import CarteEnergieComponent from "@/components/CarteEnergieComponent.vue";
 import StocksComponent from "@/components/StocksComponent.vue";
+import ListePompeComponent from "@/components/ListePompeComponent.vue";
 import StockGerantComponent from "@/components/StockGerantComponent.vue";
 import ProduitGerantComponent from "@/components/ProduitGerantComponent.vue";
 import EmpGerantComponent from "@/components/EmpGerantComponent.vue";
@@ -60,6 +62,8 @@ const layouts = {
     { type: CarteEnergieComponent, width: 2, height: 2, index: 11 },
     { type: StocksComponent, width: 2, height: 1, index: 23 },
   ],
+  expandedA: [
+    { type: ListePompeExtended, width: 6, height: 4, index: 1, fullWidth: true },
   caisseEtendueLayout: [
     { type: CaisseEtendueComponent, width: 6, height: 4, index: 1 }
   ],
@@ -87,12 +91,36 @@ const miseAJourListeProduit = (nouvelleListe: any[]) => {
   listeProduit.value = [...nouvelleListe];
 };
 
+const getComponentStyle = (item) => {
+  if (item.fullWidth) {
+    return {
+      gridColumn: '1 / -1',
+      gridRow: 'span ' + item.height,
+      width: '100%'
+    };
+  }
+  
+  return {
+    gridColumn: 'span ' + item.width,
+    gridRow: 'span ' + item.height
+  };
+};
+
 const retirerProduit = (index: number) => {
   listeProduit.value.splice(index, 1);
 };
 
 const ouvrirGrandeCaisse = () => {
   currentLayout.value = layouts.caisseEtendueLayout;
+};
+
+const aggrandirPompe = () => {
+  console.log("Aggrandissement de la pompe...");
+  currentLayout.value = layouts.expandedA;
+};
+
+const retourVueDefault = () => {
+  currentLayout.value = layouts.default;
 };
 
 const revenirAuGrid = (nouvelleListe: any[]) => {
@@ -126,5 +154,20 @@ const ouvrirStock = () => {
   padding: 0;
   flex-grow: 1;
   height: calc(100vh - 100px);
+    width: 100%;
+}
+
+.expanded-layout {
+  grid-template-columns: 1fr;
+  padding: 0;
+  margin: 0;
+  max-width: 100%;
+}
+
+.expanded-layout > :deep(*) {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 </style>
