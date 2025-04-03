@@ -1,5 +1,5 @@
 <template>
-  <div class="liste-pompes-container" ref="pompeContainer">
+  <div class="liste-pompes-container" ref="pompeContainer" style="grid-area: 1 / 1 / span 4 / span 6;">
     <div class="pompes-scroll-container">
       <div class="pompes-row">
         <PompeComponent 

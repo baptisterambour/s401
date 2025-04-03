@@ -63,7 +63,7 @@ const layouts = {
     { type: StocksComponent, width: 2, height: 1, index: 23 },
   ],
   expandedA: [
-    { type: ListePompeExtended, width: 6, height: 4, index: 1, fullWidth: true }
+    { type: ListePompeExtended, width: 6, height: 4, index: 1 }
   ],
   caisseEtendueLayout: [
     { type: CaisseEtendueComponent, width: 6, height: 4, index: 1 }
