@@ -315,7 +315,7 @@ const PompeComponent = defineComponent({
     const fetchPompeData = async () => {
       try {
         console.log(`Récupération des données pour la pompe ${props.pompeId}...`);
-        const response = await fetch(`https://linserv-info-01/~lm308981/S401/fetchPompe.php?id=${props.pompeId}`);
+        const response = await fetch(`https://linserv-info-01.campus.unice.fr/~lm308981/S401/fetchPompe.php?id=${props.pompeId}`);
         console.log('Réponse reçue de l\'API');
         
         const data = await response.json();
@@ -442,7 +442,7 @@ const PompeComponent = defineComponent({
     
     // Nouvelle fonction pour mettre à jour l'état de la pompe dans la BD
     const updatePompeStateInDB = (state :boolean) => {
-      fetch(`https://linserv-info-01/~lm308981/S401/updatePompeState.php?pompeId=${props.pompeId}&state=${state}`, {
+      fetch(`https://linserv-info-01.campus.unice.fr/~lm308981/S401/updatePompeState.php?pompeId=${props.pompeId}&state=${state}`, {
         method: 'GET'
       })
       .then(response => response.json())
@@ -499,7 +499,7 @@ const PompeComponent = defineComponent({
         const montant = parseFloat((pompe.value.details as unknown as PompeDetails).montant.replace('€', ''));
         
         // Appel à l'API pour effectuer le remboursement
-        const response = await fetch('https://linserv-info-01/~lm308981/S401/rembourserPompe.php', {
+        const response = await fetch('https://linserv-info-01.campus.unice.fr/~lm308981/S401/rembourserPompe.php', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -610,7 +610,7 @@ const PompeComponent = defineComponent({
     // Récupérer les prix des carburants depuis la BD
     const fetchCarburantsPrix = async () => {
       try {
-        const response = await fetch(`https://linserv-info-01/~lm308981/S401/fetchCarburantsPrix.php`);
+        const response = await fetch(`https://linserv-info-01.campus.unice.fr/~lm308981/S401/fetchCarburantsPrix.php`);
         const data = await response.json();
         
         if (Array.isArray(data)) {
@@ -650,7 +650,7 @@ const PompeComponent = defineComponent({
       
       try {
         // Requête POST avec les bons en-têtes
-        const response = await fetch('https://linserv-info-01/~lm308981/S401/creerIncident.php', {
+        const response = await fetch('https://linserv-info-01.campus.unice.fr/~lm308981/S401/creerIncident.php', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

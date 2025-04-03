@@ -42,7 +42,7 @@ export default defineComponent({
       isStationOpen.value = !isStationOpen.value;
       
       try {
-        const response = await fetch('https://linserv-info-01/~rl303414/S401/updatePompesStatus.php', {
+        const response = await fetch('https://linserv-info-01.campus.unice.fr/~rl303414/S401/updatePompesStatus.php', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

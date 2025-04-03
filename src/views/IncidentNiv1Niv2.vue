@@ -329,7 +329,7 @@ const toggleIncidentStatus = async () => {
   const newStatus = !selectedIncident.value.status;
   
   try {
-    const response = await fetch('https://linserv-info-01/~rl303414/S401/updateIncidentStatus.php', {
+    const response = await fetch('https://linserv-info-01.campus.unice.fr/~rl303414/S401/updateIncidentStatus.php', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

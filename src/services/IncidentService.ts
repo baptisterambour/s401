@@ -15,7 +15,7 @@ export interface Incident {
 
 export async function fetchIncidents(): Promise<Incident[]> {
   try {
-    const response = await fetch("https://linserv-info-01/~rl303414/S401/fetchIncidents.php");
+    const response = await fetch("https://linserv-info-01.campus.unice.fr/~rl303414/S401/fetchIncidents.php");
     const data = await response.json();
     return data;
   } catch (error) {
@@ -26,7 +26,7 @@ export async function fetchIncidents(): Promise<Incident[]> {
 
 export async function updateIncident(incident: Incident): Promise<boolean> {
   try {
-    const response = await fetch("https://linserv-info-01/~rl303414/S401/updateIncident.php", {
+    const response = await fetch("https://linserv-info-01.campus.unice.fr/~rl303414/S401/updateIncident.php", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
