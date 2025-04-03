@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed } from 'vue';
+import { onMounted, ref } from 'vue';
 import CaisseComponent from "@/components/CaisseComponent.vue";
 import ListePompeExtended from "@/components/ListePompeExtended.vue";
 import ListeIncidentsComponent from "@/components/ListeIncidentsComponent.vue";
@@ -63,7 +63,8 @@ const layouts = {
     { type: StocksComponent, width: 2, height: 1, index: 23 },
   ],
   expandedA: [
-    { type: ListePompeExtended, width: 6, height: 4, index: 1, fullWidth: true },
+    { type: ListePompeExtended, width: 6, height: 4, index: 1, fullWidth: true }
+  ],
   caisseEtendueLayout: [
     { type: CaisseEtendueComponent, width: 6, height: 4, index: 1 }
   ],
@@ -91,20 +92,20 @@ const miseAJourListeProduit = (nouvelleListe: any[]) => {
   listeProduit.value = [...nouvelleListe];
 };
 
-const getComponentStyle = (item) => {
-  if (item.fullWidth) {
-    return {
-      gridColumn: '1 / -1',
-      gridRow: 'span ' + item.height,
-      width: '100%'
-    };
-  }
-  
-  return {
-    gridColumn: 'span ' + item.width,
-    gridRow: 'span ' + item.height
-  };
-};
+//  const getComponentStyle = (item) => {
+//    if (item.fullWidth) {
+//      return {
+//        gridColumn: '1 / -1',
+//        gridRow: 'span ' + item.height,
+//        width: '100%'
+//      };
+//  }
+
+//  return {
+//    gridColumn: 'span ' + item.width,
+//    gridRow: 'span ' + item.height
+//  };
+// };
 
 const retirerProduit = (index: number) => {
   listeProduit.value.splice(index, 1);
