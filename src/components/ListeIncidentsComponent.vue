@@ -1,92 +1,80 @@
 <template>
-  <GridItem @click="afficheDetailsIncidents">
-    <div class="liste-incident">
+  <GridItem>
+    <div class="incidents-list" @click="$emit('ouvrir-incidents')">
       <h2>Incidents</h2>
-      <div class="incidents-list">
-        <div
-            v-for="incident in incidents"
-            :key="incident.idIncident"
-            class="incident"
-            :class="{ 'resolved': incident.status }"
-        >
+      <div v-if="loading" class="loading">
+        Chargement des incidents...
+      </div>
+      <div v-else-if="error" class="error">
+        {{ error }}
+      </div>
+      <div v-else class="incidents">
+        <div v-for="incident in incidents" :key="incident.idIncident" class="incident-item">
           <div class="incident-header">
-            <div class="etat"
-                 :class="{
-                   'niveau-3': incident.niveauIncident === 3,
-                   'niveau-2': incident.niveauIncident === 2,
-                   'niveau-1': incident.niveauIncident === 1
-                 }"
-            ></div>
-            <span class="incident-name">{{ incident.intitule }}</span>
+            <div :class="['severity-indicator', getSeverityClass(incident.niveauIncident)]"></div>
+            <span class="incident-title">{{ incident.intitule }}</span>
           </div>
-
-          <span class="incident-status" :class="{ 'resolved': incident.status }">
+          <div class="incident-status" :class="{ resolved: incident.status }">
             {{ incident.status ? 'Résolu' : 'Non résolu' }}
-          </span>
-        </div>
-
-        <div v-if="incidents.length === 0 && !loading" class="no-incidents">
-          Aucun incident signalé
-        </div>
-        <div v-if="loading" class="loading-incidents">
-          Chargement des incidents...
+          </div>
         </div>
       </div>
     </div>
   </GridItem>
 </template>
 
-<script>
+<script setup lang="ts">
+import { ref, onMounted, defineEmits } from 'vue';
 import GridItem from "@/components/GridItem.vue";
-import { fetchIncidents } from '@/services/IncidentService';
+import { fetchIncidents, type Incident } from '@/services/IncidentService';
 
-export default {
-  components: { GridItem },
-  data() {
-    return {
-      incidents: [],
-      loading: false,
-      error: null
-    };
-  },
-  methods: {
-    afficheDetailsIncidents() {
-      this.$router.push({ name: 'IncidentNiv1Niv2' });
-    },
-    async loadIncidents() {
-      this.loading = true;
-      try {
-        this.incidents = await fetchIncidents();
-      } catch (error) {
-        this.error = "Erreur lors du chargement des incidents";
-        console.error(error);
-      } finally {
-        this.loading = false;
-      }
-    }
-  },
-  mounted() {
-    this.loadIncidents();
+const incidents = ref<Incident[]>([]);
+const loading = ref(true);
+const error = ref<string | null>(null);
+
+const getSeverityClass = (level: number) => {
+  switch (level) {
+    case 1: return 'severity-low';
+    case 2: return 'severity-medium';
+    case 3: return 'severity-high';
+    default: return 'severity-low';
   }
 };
+
+onMounted(async () => {
+  try {
+    incidents.value = await fetchIncidents();
+  } catch (err) {
+    error.value = "Erreur lors du chargement des incidents";
+    console.error(err);
+  } finally {
+    loading.value = false;
+  }
+});
+
+defineEmits(['ouvrir-incidents']);
 </script>
 
-<style>
-.liste-incident {
-  display: flex;
-  flex-direction: column;
+<style scoped>
+.incidents-list {
+  padding: 8px;
   height: 100%;
-  padding: 0 10px;
+  overflow: hidden;
+  position: relative;
 }
 
-.liste-incident h2 {
-  margin: 10px 0;
-  font-size: 1.1rem;
+.incidents-list:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+h2 {
+  margin-bottom: 15px;
+  font-size: 1.2em;
   position: relative;
   padding-left: 4px;
 }
 
-.liste-incident h2:before {
+h2:before {
   content: "▲";
   position: relative;
   margin-right: 5px;
@@ -94,109 +82,99 @@ export default {
   top: -2px;
 }
 
-.liste-incident .incidents-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  overflow-y: auto;
-  max-height: calc(100% - 40px);
-  padding-right: 5px;
+.loading, .error {
+  text-align: center;
+  padding: 20px;
+  color: #666;
 }
 
-.liste-incident .incidents-list::-webkit-scrollbar {
+.error {
+  color: #dc3545;
+}
+
+.incidents {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  height: calc(100% - 40px);
+  padding-right: 8px;
+  margin-right: -8px;
+}
+
+.incident-item {
+  background: white;
+  border: 1px solid var(--base-400);
+  border-radius: 4px;
+  padding: 6px;
+  min-width: 0;
+}
+
+.incident-item:hover {
+  background-color: rgba(0, 0, 0, 0.02);
+  border-color: var(--base-900);
+}
+
+.incident-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  min-width: 0;
+}
+
+.severity-indicator {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.severity-low {
+  background-color: var(--accent-yellow);
+}
+
+.severity-medium {
+  background-color: var(--accent-orange);
+}
+
+.severity-high {
+  background-color: var(--accent-red);
+}
+
+.incident-title {
+  font-weight: 500;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.incident-status {
+  font-size: 0.75em;
+  color: #dc3545;
+  margin-top: 4px;
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+.incident-status.resolved {
+  color: #28a745;
+}
+
+/* Personnalisation de la barre de défilement */
+.incidents::-webkit-scrollbar {
   width: 8px;
 }
 
-.liste-incident .incidents-list::-webkit-scrollbar-track {
+.incidents::-webkit-scrollbar-track {
   background-color: #f1f1f1;
   border-radius: 4px;
 }
 
-.liste-incident .incidents-list::-webkit-scrollbar-thumb {
+.incidents::-webkit-scrollbar-thumb {
   background-color: #ddd;
   border-radius: 4px;
-}
-
-.liste-incident .incident {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  padding: 10px 10px 10px 10px;
-  border: 1px solid #e9ecef;
-  border-radius: 8px;
-  background-color: #ffffff;
-  margin-bottom: 8px;
-}
-
-.liste-incident .incident.resolved {
-  background-color: #d4edda;
-  border-color: #c3e6cb;
-}
-
-.liste-incident .incident-header {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  width: 100%;
-}
-
-.liste-incident .etat {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  transform: rotate(45deg);
-  flex-shrink: 0;
-  margin-right: 12px;
-  margin-left: 12px;
-  margin-top: 3px;
-}
-
-.liste-incident .etat.niveau-1 {
-  background-color: #ffc107;
-}
-
-.liste-incident .etat.niveau-2 {
-  background-color: #fd7e14;
-}
-
-.liste-incident .etat.niveau-3 {
-  background-color: #dc3545;
-}
-
-.liste-incident .incident-name {
-  font-weight: bold;
-  font-size: 16px;
-  word-break: break-word;
-  white-space: normal;
-  overflow-wrap: break-word;
-  width: 100%;
-  line-height: 1.3;
-}
-
-.liste-incident .incident-status {
-  font-size: 14px;
-  color: #6c757d;
-  margin-top: 10px;
-  white-space: nowrap;
-  display: inline-block;
-  font-weight: bold;
-}
-
-.liste-incident .incident-status.resolved {
-  color: #28a745;
-}
-
-.no-incidents, .loading-incidents {
-  text-align: center;
-  padding: 15px;
-  color: var(--base-800);
-  font-style: italic;
-}
-
-.liste-incident .info {
-  display: flex;
-  align-items: center;
-  width: 100%;
 }
 </style>

@@ -14,6 +14,7 @@
         @retour-grid="revenirAuGrid"
         @mise-a-jour-liste="miseAJourListeProduit"
         @page-extend-stock="ouvrirStock"
+        @ouvrir-incidents="ouvrirIncidents"
     />
   </div>
 </template>
@@ -35,6 +36,7 @@ import ComptabiliteGerantComponent from "@/components/ComptabiliteGerantComponen
 import BilanGerantComponent from "@/components/BilanGerantComponent.vue";
 import CaisseEtendueComponent from "@/components/CaisseEtendueComponent.vue";
 import StockExtendedComponent from "@/components/StockExtendedComponent.vue";
+import IncidentNiv1Niv2 from "@/views/IncidentNiv1Niv2.vue";
 
 // Information de l'employé connecté
 const nomEmploye = ref('');
@@ -82,6 +84,9 @@ const layouts = {
   ],
   stocksExtended: [
     {type: StockExtendedComponent, width:6, height:4,index: 1}
+  ],
+  incidentsExtended: [
+    {type: IncidentNiv1Niv2, width:6, height:4,index: 1}
   ]
 };
 
@@ -131,6 +136,10 @@ const revenirAuGrid = (nouvelleListe: any[]) => {
 const ouvrirStock = () => {
   currentLayout.value = layouts.stocksExtended;
 }
+
+const ouvrirIncidents = () => {
+  currentLayout.value = layouts.incidentsExtended;
+};
 </script>
 
 <style scoped>

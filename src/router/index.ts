@@ -5,7 +5,6 @@ import ConnexionComponent from "@/components/ConnexionComponent.vue";
 import GridPage from '@/views/GridPage.vue';
 import PompesView from "@/views/PompesView.vue";
 import EmpGerantComponent from '@/components/EmpGerantComponent.vue';
-import IncidentNiv1Niv2 from '@/views/IncidentNiv1Niv2.vue';
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -33,18 +32,6 @@ const routes: Array<RouteRecordRaw> = [
     path: '/gerant',
     name: 'Gerant',
     component: GridPage,
-    beforeEnter: (to, from, next) => {
-      if (localStorage.getItem('user')) {
-        next();
-      } else {
-        next({ name: 'Connexion' });
-      }
-    }
-  },
-  {
-    path: '/incidents',
-    name: 'IncidentNiv1Niv2',
-    component: IncidentNiv1Niv2,
     beforeEnter: (to, from, next) => {
       if (localStorage.getItem('user')) {
         next();

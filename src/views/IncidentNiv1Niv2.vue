@@ -440,7 +440,7 @@ const canResolveIncident = computed(() => {
 
 /* Panneau de gauche : liste des incidents */
 .incidents-list-panel {
-  width: 35%;
+  width: 45%;
   min-width: 300px;
   background-color: #f8f9fa;
   padding: 20px;
