@@ -6,7 +6,7 @@ import BasePopUp from "@/components/header-widget/BasePopUp.vue";
 export default defineComponent({
   components: {BasePopUp},
   props: {
-    type: { // types can be Calendar, Task, Documents
+    type: { // types can be Calendar, Task, Documents, StationStatus
       type: String,
       required: true
     }
@@ -18,6 +18,7 @@ export default defineComponent({
     const popupRef = ref<InstanceType<typeof BasePopUp> | null>(null);
     const popupPosition = ref({ top: "0px", left: "0px" });
     const popupVisible = ref("block");
+    const isStationOpen = ref(false);
 
     // Fonction pour calculer la position du popup
     const updatePopupPosition = () => {
@@ -37,13 +38,33 @@ export default defineComponent({
       }
     };
 
+    const toggleStoreStatus = async () => {
+      isStationOpen.value = !isStationOpen.value;
+      
+      try {
+        const response = await fetch('https://linserv-info-01/~rl303414/S401/updatePompesStatus.php', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            etat: isStationOpen.value ? 1 : 0
+          }),
+        });
+        const data = await response.json();
+        console.log('Réponse du serveur:', data);
+      } catch (error) {
+        console.error('Erreur lors de la mise à jour des pompes:', error);
+      }
+    };
+
     onMounted(() => {
       nextTick(updatePopupPosition);
       window.addEventListener("resize", updatePopupPosition);
       window.addEventListener("scroll", updatePopupPosition);
     });
 
-    return { widgetType, widget, widgetRef, popupRef, popupPosition, popupVisible, updatePopupPosition };
+    return { widgetType, widget, widgetRef, popupRef, popupPosition, popupVisible, updatePopupPosition, isStationOpen, toggleStoreStatus };
   }
 
 });
@@ -70,6 +91,11 @@ const getWidget = (widgetType: string) => {
       location = 'urgent';
       description = "Faire la compta";
       break;
+    case 'StationStatus':
+      title = 'Station';
+      location = 'Status';
+      description = '';
+      break;
     default:
       title = 'Unknown Widget';
       location = 'Unknown Location';
@@ -90,7 +116,11 @@ const getWidget = (widgetType: string) => {
       <h3 class="header-widget__location">{{ widget.location }}</h3>
     </div>
     <div class="header-widget__content">
-      <p class="header-widget__description">{{ widget.description }}</p>
+      <p v-if="widgetType !== 'StationStatus'" class="header-widget__description">{{ widget.description }}</p>
+      <button v-else @click="toggleStoreStatus" class="station-status-button">
+        <span :class="{'circle-open': isStationOpen, 'circle-closed': !isStationOpen}"></span>
+        {{ isStationOpen ? 'Magasin ouvert' : 'Magasin fermé' }}
+      </button>
     </div>
   </div>
 
@@ -142,4 +172,30 @@ h3 {
   padding-left: 5px;
 }
 
+.station-status-button {
+  background-color: white;
+  color: black;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+}
+
+.circle-open, .circle-closed {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.circle-open {
+  background-color: green;
+}
+
+.circle-closed {
+  background-color: red;
+}
 </style>

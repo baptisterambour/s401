@@ -1,32 +1,35 @@
 <template>
-  <GridItem>
+  <GridItem @click="afficheDetailsIncidents">
     <div class="liste-incident">
       <h2>Incidents</h2>
       <div class="incidents-list">
         <div
-            v-for="(incident, index) in listeProduit"
-            :key="index"
+            v-for="incident in incidents"
+            :key="incident.idIncident"
             class="incident"
-            v-show="incident.level < 3"
-            :style="{
-            backgroundColor: incident.resolu ? 'var(--accent-green-light)' : ''
-          }"
+            :class="{ 'resolved': incident.status }"
         >
-          <div class="incident-header"
-
-          >
+          <div class="incident-header">
             <div class="etat"
-                 :style="{
-                backgroundColor: incident.level === 3 ? 'var(--accent-red)' : incident.level === 2 ? 'var(--accent-orange)' : 'var(--accent-yellow)',
-                transform: 'rotate(45deg)'
-              }"
+                 :class="{
+                   'niveau-3': incident.niveauIncident === 3,
+                   'niveau-2': incident.niveauIncident === 2,
+                   'niveau-1': incident.niveauIncident === 1
+                 }"
             ></div>
-            <span class="incident-name">{{ incident.nomIncident }}</span>
+            <span class="incident-name">{{ incident.intitule }}</span>
           </div>
 
-          <span class="incident-status" :style="{
-            color: incident.resolu ? 'var(--accent-green)' : ''
-          }">{{ incident.resolu ? 'Résolu' : 'Non résolu' }}</span>
+          <span class="incident-status" :class="{ 'resolved': incident.status }">
+            {{ incident.status ? 'Résolu' : 'Non résolu' }}
+          </span>
+        </div>
+
+        <div v-if="incidents.length === 0 && !loading" class="no-incidents">
+          Aucun incident signalé
+        </div>
+        <div v-if="loading" class="loading-incidents">
+          Chargement des incidents...
         </div>
       </div>
     </div>
@@ -34,24 +37,36 @@
 </template>
 
 <script>
-
-// TODO: faire de 'incident' un component à part qui pourra être réutilisé dans les pompes (pour être ocnforme à la maquette)
-
 import GridItem from "@/components/GridItem.vue";
+import { fetchIncidents } from '@/services/IncidentService';
 
 export default {
   components: { GridItem },
   data() {
     return {
-      listeProduit: [
-        { nomIncident: "Pompe 3", resolu: true, level: 1 },
-        { nomIncident: "Caisse 2", resolu: false, level: 2 },
-        { nomIncident: "Pompe 1", resolu: false, level: 3 },
-        { nomIncident: "Pompe 3", resolu: true, level: 1 },
-        { nomIncident: "Pompe 3", resolu: true, level: 3 },
-        { nomIncident: "Pompe 3", resolu: true, level: 1 },
-      ]
+      incidents: [],
+      loading: false,
+      error: null
     };
+  },
+  methods: {
+    afficheDetailsIncidents() {
+      this.$router.push({ name: 'IncidentNiv1Niv2' });
+    },
+    async loadIncidents() {
+      this.loading = true;
+      try {
+        this.incidents = await fetchIncidents();
+      } catch (error) {
+        this.error = "Erreur lors du chargement des incidents";
+        console.error(error);
+      } finally {
+        this.loading = false;
+      }
+    }
+  },
+  mounted() {
+    this.loadIncidents();
   }
 };
 </script>
@@ -60,21 +75,46 @@ export default {
 .liste-incident {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  height: 100%;
   padding: 0 10px;
 }
 
-.liste-incident label {
-  margin-top: 10px;
-  margin-left: 10px;
-  font-weight: bold;
+.liste-incident h2 {
+  margin: 10px 0;
+  font-size: 1.1rem;
+  position: relative;
+  padding-left: 4px;
+}
+
+.liste-incident h2:before {
+  content: "▲";
+  position: relative;
+  margin-right: 5px;
+  font-size: 0.8rem;
+  top: -2px;
 }
 
 .liste-incident .incidents-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100% - 40px);
+  padding-right: 5px;
+}
+
+.liste-incident .incidents-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.liste-incident .incidents-list::-webkit-scrollbar-track {
+  background-color: #f1f1f1;
+  border-radius: 4px;
+}
+
+.liste-incident .incidents-list::-webkit-scrollbar-thumb {
+  background-color: #ddd;
+  border-radius: 4px;
 }
 
 .liste-incident .incident {
@@ -82,33 +122,81 @@ export default {
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
-  padding: 10px;
-  border: 2px solid var(--base-400);
+  padding: 10px 10px 10px 10px;
+  border: 1px solid #e9ecef;
   border-radius: 8px;
-  background-color: var(--primary-color);
+  background-color: #ffffff;
+  margin-bottom: 8px;
+}
+
+.liste-incident .incident.resolved {
+  background-color: #d4edda;
+  border-color: #c3e6cb;
 }
 
 .liste-incident .incident-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
+  width: 100%;
 }
 
 .liste-incident .etat {
-  width: 15px;
-  height: 15px;
+  width: 12px;
+  height: 12px;
   border-radius: 3px;
-  transform-origin: center center;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  margin-right: 12px;
+  margin-left: 12px;
+  margin-top: 3px;
+}
+
+.liste-incident .etat.niveau-1 {
+  background-color: #ffc107;
+}
+
+.liste-incident .etat.niveau-2 {
+  background-color: #fd7e14;
+}
+
+.liste-incident .etat.niveau-3 {
+  background-color: #dc3545;
 }
 
 .liste-incident .incident-name {
   font-weight: bold;
-  font-size: 14px;
+  font-size: 16px;
+  word-break: break-word;
+  white-space: normal;
+  overflow-wrap: break-word;
+  width: 100%;
+  line-height: 1.3;
 }
 
 .liste-incident .incident-status {
-  font-size: 12px;
+  font-size: 14px;
+  color: #6c757d;
+  margin-top: 10px;
+  white-space: nowrap;
+  display: inline-block;
+  font-weight: bold;
+}
+
+.liste-incident .incident-status.resolved {
+  color: #28a745;
+}
+
+.no-incidents, .loading-incidents {
+  text-align: center;
+  padding: 15px;
   color: var(--base-800);
-  margin-top: 5px;
+  font-style: italic;
+}
+
+.liste-incident .info {
+  display: flex;
+  align-items: center;
+  width: 100%;
 }
 </style>
